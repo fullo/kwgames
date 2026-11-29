@@ -37,6 +37,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWPairs | [`kwpairs/`](kwpairs/) | Tessere di caramella a strati da togliere a coppie, sempre risolvibili, gara fino a 4 |
 | KWSoko | [`kwsoko/`](kwsoko/) | Un mochi spinge gelatine sui cuori, livelli generati e verificati da un risolutore, gara fino a 4 |
 | KWRun | [`kwrun/`](kwrun/) | Corsa e spari a scorrimento in un mondo di dolci, livelli generati e un boss alla fine, anche in squadra |
+| KWTubes | [`kwtubes/`](kwtubes/) | Provette di gelatine da riordinare per colore, livelli verificati da un risolutore, gara fino a 4 |
 
 ## Link a una partita
 
