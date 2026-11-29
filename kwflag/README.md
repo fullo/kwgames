@@ -3,8 +3,8 @@
 Clone 2D e kawaii di [BZFlag](https://www.bzflag.org/): carri armati con la faccina, colpi a stellina, arene generate,
 tutti contro tutti o cattura della bandiera. Gira interamente nel browser, senza server di gioco.
 
-**Gioca:** https://fullo.github.io/kwGames/kwflag/ — per invitare qualcuno mandagli il link della tua arena
-(es. `https://fullo.github.io/kwGames/kwflag/#arena-ktyfog`).
+**Gioca:** https://fullo.github.io/kwgames/kwflag/ — per invitare qualcuno mandagli il link della tua arena
+(es. `https://fullo.github.io/kwgames/kwflag/#arena-ktyfog`).
 
 ## Come si gioca
 - WASD o frecce per guidare, Spazio per sparare, Tab per saltare, Q per lasciare la bandierina, tasti 1–4 per le emote. Su telefono: stick a sinistra, bottone a destra.
@@ -32,7 +32,7 @@ tutti contro tutti o cattura della bandiera. Gira interamente nel browser, senza
 ## Come funziona la rete
 La stessa pagina (`index.html`) funziona in due ambienti:
 - **dentro Claude** (artifact): usa la "room" della piattaforma; giocano le persone con accesso e invito;
-- **sul web** (GitHub Pages): usa [Trystero](https://github.com/dmotz/trystero) (MIT), incluso in `trystero.js`.
+- **sul web** (GitHub Pages): usa [Trystero](https://github.com/dmotz/trystero) (MIT), incluso in [`../trystero.js`](../trystero.js), condiviso con gli altri giochi.
   I browser si trovano tramite relay pubblici Nostr e poi si parlano direttamente (WebRTC).
 
 Non c'è un server autorevole: ognuno pubblica il proprio stato completo, chi viene colpito decide del colpo,
@@ -44,14 +44,14 @@ TURN; le statistiche restano nel singolo browser; i bot salgono sulle piattaform
 radar non si possono nascondere.
 
 ## Contribuire
-Il gioco è un solo file HTML senza build. Apri `index.html` con un server statico locale
-(es. `python3 -m http.server`) e proponi le modifiche con una pull request. Prima di cambiare il protocollo di rete
+Il gioco è un solo file HTML senza build. Avvia un server statico locale dalla radice del repo
+(es. `python3 -m http.server`, poi apri `/kwflag/`: la rete web carica `../trystero.js`) e proponi le modifiche con una pull request. Prima di cambiare il protocollo di rete
 leggi `SPEC.md`: i campi della presence sono condivisi con la versione dentro Claude.
 
 ## Licenza
 KWFlag è software libero, distribuito con la **GNU General Public License versione 2** (`GPL-2.0-only`):
 puoi usarlo, studiarlo, modificarlo e ridistribuirlo, anche modificato, purché con la stessa licenza e con i sorgenti.
-Testo completo in [`LICENSE`](LICENSE).
+Testo completo in [`LICENSE`](../LICENSE).
 
-`trystero.js` è un pacchetto di [Trystero](https://github.com/dmotz/trystero) 0.27.0, © Dan Motzenbecker,
+[`../trystero.js`](../trystero.js) è un pacchetto di [Trystero](https://github.com/dmotz/trystero) 0.27.0, © Dan Motzenbecker,
 distribuito con licenza MIT (compatibile con la GPL); l'avviso di licenza è in testa al file.
