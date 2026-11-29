@@ -28,6 +28,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWPool | [`kwpool/`](kwpool/) | Biliardo all'8 con le bilie mochi |
 | KWLob | [`kwlob/`](kwlob/) | Artiglieria a turni su un'isola che si sbriciola, da 2 a 4 squadre |
 | KWCook | [`kwcook/`](kwcook/) | Cucina cooperativa: taglia, cuoci, impiatta e servi |
+| KWBlocks | [`kwblocks/`](kwblocks/) | Pezzi da incastrare su un vassoio 10×10, livelli senza fine e sfida a sassolini fino a 4 |
 
 ## Link a una partita
 
