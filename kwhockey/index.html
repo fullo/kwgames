@@ -79,7 +79,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
   <h1 class="logo"><a href="../" title="Tutti i giochi kwGames">KW<span>Hockey</span></a></h1>
   <span class="keys">mouse o dito muovono la paletta · WASD / frecce · P pausa · M musica</span>
   <div class="acts">
-    <button class="tg" id="mus" aria-pressed="true">Musica sì</button>
+    <button class="tg" id="mus" aria-pressed="false">Musica no</button>
     <button class="tg" id="mute" aria-pressed="false">Audio sì</button>
     <button class="tg" id="pz">Pausa</button>
     <button class="tg nb" id="menu">Menu</button>
@@ -537,7 +537,7 @@ on('mus',toggleMusic);
 let ac=null,lastHit=0;
 function audioInit(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
 /* ---------- music: a small looping tune, one per game; M or the «Musica» button turns it on and off ---------- */
-let musicOn=store.get('kwhockey-music',true)!==false;
+let musicOn=store.get('kwhockey-music',false)===true;
 const music=(()=>{
   const S={"bpm":118,"root":62,"sc":[0,2,3,5,7,9,10],"prog":[0,3,0,4],"vol":0.13,"swing":true,"hatLen":0.09,"kick":"x...x...x...x...","snare":"....x.......x...","hat":"..x...x...x...x.","bass":"0..0..0.3..4.2..","bw":"square","bl":0.16,"arp":"..4...4...4...4.","aw":"sawtooth","lead":"0.2.4...4.2.0...5.4.2.0.2.......","lw":"triangle"};
   let bus=null,noise=null,nextT=0,step=0,on=false;

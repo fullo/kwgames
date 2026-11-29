@@ -86,7 +86,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
   <span class="keys">↑ gas · ↓ freno · ← → sterza · V cambia vista · M musica · P pausa</span>
   <div class="acts">
     <button class="tg" id="view">Vista: da dietro</button>
-    <button class="tg" id="mus" aria-pressed="true">Musica sì</button>
+    <button class="tg" id="mus" aria-pressed="false">Musica no</button>
     <button class="tg" id="mute" aria-pressed="false">Audio sì</button>
     <button class="tg" id="pz">Pausa</button>
     <button class="tg nb" id="menu">Menu</button>
@@ -120,7 +120,7 @@ const CL=32,CW=19,CR=CL/2,RMIN=RW*1.25,TRACK_R=1250;
 const PAL=[{b:'#ff8cc0',d:'#d1609a',l:'#ffd6ea'},{b:'#6fe0b0',d:'#36a878',l:'#d2f9e9'},{b:'#ffd84a',d:'#d9a800',l:'#fff3bd'},{b:'#7cc8ff',d:'#3f8fcf',l:'#d8efff'}];
 const BOTN=['Bot Fragola','Bot Menta','Bot Limone','Bot Cielo'];
 const cv=$('cv'),cx=cv.getContext('2d'),well=$('well');
-let W=0,H=0,dpr=1,muted=!!store.get('kwrace-mute',false),musicOn=store.get('kwrace-music',true)!==false,paused=false,ovKind=null;
+let W=0,H=0,dpr=1,muted=!!store.get('kwrace-mute',false),musicOn=store.get('kwrace-music',false)===true,paused=false,ovKind=null;
 let view=store.get('kwrace-view','back')==='top'?'top':'back';
 let mode='idle';
 const myId=Math.random().toString(36).slice(2,10);

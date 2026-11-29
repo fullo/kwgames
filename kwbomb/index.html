@@ -97,7 +97,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
   <h1 class="logo"><a href="../" title="Tutti i giochi kwGames">KW<span>Bomb</span></a></h1>
   <span class="keys">frecce o WASD muovi · spazio bomba · P pausa · M musica</span>
   <div class="acts">
-    <button class="tg" id="mus" aria-pressed="true">Musica sì</button>
+    <button class="tg" id="mus" aria-pressed="false">Musica no</button>
     <button class="tg" id="mute" aria-pressed="false">Audio sì</button>
     <button class="tg" id="pz">Pausa</button>
     <button class="tg nb" id="menu">Menu</button>
@@ -698,7 +698,7 @@ on('mus',toggleMusic);
 let ac=null,lastBoom=0;
 function audioInit(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
 /* ---------- music: a small looping tune, one per game; M or the «Musica» button turns it on and off ---------- */
-let musicOn=store.get('kwbomb-music',true)!==false;
+let musicOn=store.get('kwbomb-music',false)===true;
 const music=(()=>{
   const S={"bpm":140,"root":65,"sc":[0,2,4,7,9],"prog":[0,0,3,4],"vol":0.12,"swing":false,"kick":"x.......x.......","snare":"....x..x....x.x.","hat":"x.x.x.x.x.x.x.x.","bass":"0...2...0...2...","bw":"triangle","arp":"0.1.2.1.3.2.1.2.","aw":"square","lead":"2.2.3.2.1...0...2.3.4.3.2.1.0...","lw":"square"};
   let bus=null,noise=null,nextT=0,step=0,on=false;
