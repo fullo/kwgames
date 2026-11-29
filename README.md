@@ -33,4 +33,4 @@ https://fullo.github.io/kwgames/<gioco>/#arena-<codice>
 
 ## Licenza
 
-GPL-2.0-only, vedi [LICENSE](LICENSE). Trystero è distribuito con licenza MIT.
+AGPL-3.0-only (GNU Affero General Public License versione 3), vedi [LICENSE](LICENSE). Trystero è distribuito con licenza MIT.

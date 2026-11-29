@@ -49,9 +49,10 @@ Il gioco è un solo file HTML senza build. Avvia un server statico locale dalla 
 leggi `SPEC.md`: i campi della presence sono condivisi con la versione dentro Claude.
 
 ## Licenza
-KWFlag è software libero, distribuito con la **GNU General Public License versione 2** (`GPL-2.0-only`):
+KWFlag è software libero, distribuito con la **GNU Affero General Public License versione 3** (`AGPL-3.0-only`):
 puoi usarlo, studiarlo, modificarlo e ridistribuirlo, anche modificato, purché con la stessa licenza e con i sorgenti.
+Se metti in rete una versione modificata, chi ci gioca deve poterne avere il codice.
 Testo completo in [`LICENSE`](../LICENSE).
 
 [`../trystero.js`](../trystero.js) è un pacchetto di [Trystero](https://github.com/dmotz/trystero) 0.27.0, © Dan Motzenbecker,
-distribuito con licenza MIT (compatibile con la GPL); l'avviso di licenza è in testa al file.
+distribuito con licenza MIT (compatibile con la AGPL); l'avviso di licenza è in testa al file.
