@@ -87,6 +87,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .sb li{flex:1 1 40%;padding:2px 8px;font-size:13px;border-radius:10px}
   .rdl,.help{display:none}
 }
+/* phone held sideways: little height, so thin bar, thin side panel, and the pad floats over the corners of the game */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.help,.rdl{display:none}
+  .top{min-height:40px;padding:4px 12px}
+  .logo{font-size:22px}
+  .tg{min-height:34px;padding:2px 12px;font-size:13px}
+  .stage{padding:0 10px 8px;gap:10px}
+  .side{width:180px}
+  .sb li{padding:3px 8px;font-size:13px}
+  .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
+  .pad .grp,.pad button{pointer-events:auto}
+  .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
+}
 .pad button{height:56px}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:520px){.keys,.help,.pad{display:none!important}.top{min-height:40px;padding:4px 12px}.logo{font-size:22px}.tg{min-height:34px;padding:2px 12px}.side{width:190px}.stage{padding:0 10px 8px;gap:10px}}
 </style>
@@ -492,17 +505,27 @@ const GAME={
     }
   },
   draw(g,t){drawAll(g,t)},
-  mine(){return[...B.values()].filter(b=>b.kind!=='remote'&&b.L).map(b=>({i:b.id,r:M.rd,lv:b.lv,sc:b.score,pr:b.pr,g:b.g,h:b.hints,w:b.win>0?1:0}))},
+  mine(){return[...B.values()].filter(b=>b.kind!=='remote'&&b.L).map(b=>({i:b.id,r:M.rd,lv:b.lv,sc:b.score,pr:b.pr,g:b.g,h:b.hints,w:b.win>0?1:0,...(b.kind==='bot'?{bt:Math.round(b.bt*10)/10,bT:Math.round(b.bT*10)/10}:{})}))},
   apply(e,pid,fromHost){
     const b=B.get(e.i);if(!b||b.kind!=='remote'||e.r!==M.rd)return;
     if(e.i!==pid&&!(fromHost&&String(e.i).startsWith('bot')))return;
     const lv=num(e.lv,0,TGT,0)|0;
     if(lv!==b.lv){if(lv>b.lv)sfx('other');b.lv=lv;b.fin=lv>=TGT;if(!b.fin){b.L=prepLevel(genLevel(M.seed,lv));b.own=new Int8Array(b.L.n*b.L.n)}}
+    if(String(e.i).startsWith('bot')){b.bt=num(e.bt,0,1e4,0);b.bT=num(e.bT,0,1e4,0)}
     b.score=num(e.sc,0,1e7,0)|0;b.pr=num(e.pr,0,100,0)|0;b.hints=num(e.h,0,1e4,0)|0;b.win=e.w?1:0;
     const s=str(e.g,100),N=b.L.n*b.L.n,K=b.L.ends.length;
     if(s.length===N&&s!==b.g){b.g=s;for(let i=0;i<N;i++){const c=s.charCodeAt(i)-97;b.own[i]=c>=0&&c<K?c:-1}}
   },
   adopt(m){M.seed=num(m.seed,1,2147483647,1)|0},
+  /* host hand-over: the new host takes the bots over from what the old host last published
+     (level, points, time spent on the level); the old host stops driving them */
+  hostChange(now){
+    for(const b of B.values()){if(!String(b.id).startsWith('bot'))continue;
+      if(now){if(b.kind==='bot')continue;b.kind='bot';b.win=0;b.fin=b.lv>=TGT;if(b.fin||!b.L)continue;
+        const n=b.L.n;if(!(b.bT>0)||b.bt>=b.bT){b.bT=n*n*b.skill*(.8+Math.random()*.5);b.bt=0}
+        b.own=new Int8Array(n*n);botStep(b,0)}
+      else if(b.kind==='bot'){b.kind='remote';b.win=0}}
+  },
   scoreText(id){const b=B.get(id);if(!b)return'';return mode==='solo'?b.lv+' risolti · '+b.score+' pt':b.lv+'/'+TGT+(b.fin?' ✓':' · '+b.pr+'%')},
   roundLine(){
     if(mode==='solo'){const b=B.get(localIds[0]),n=b&&b.L?b.L.n:5,bt=best.t[n];return'Record: '+best.lv+' livelli, '+best.sc+' punti'+(bt?' · '+n+'×'+n+' più veloce '+fmt(bt):'')}
@@ -553,7 +576,7 @@ const GAME={
     else if(k==='clear')tone(420,.12,'triangle',.04,0,.5);
     else if(k==='other')tone(1175,.06,'sine',.02);
   },
-  dbg:{genLevel,solve,validSol,touches,sizeOf,get B(){return B},grab,step,toward,release,hint,clearSel,resetLevel,solved,TGT,
+  dbg:{hostChange:x=>GAME.hostChange(x),genLevel,solve,validSol,touches,sizeOf,get B(){return B},grab,step,toward,release,hint,clearSel,resetLevel,solved,TGT,
     solveNow(id){const b=B.get(id);if(!b||!b.L||b.win||b.fin)return false;b.paths=b.L.sol.map(s=>s.slice());rebuild(b);if(solved(b)){onSolved(b);return true}return false},
     skip(id){const b=B.get(id);if(b&&b.win>0)b.win=.001}}
 };
@@ -753,7 +776,7 @@ function toTitle(){leaveNet();mode='idle';paused=false;resetMatch();localIds=[];
 
 /* ---------- network: presence only, like the other kwGames ---------- */
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0;
+let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0,myHid=0,wasHost=null;
 const newCode=()=>Array.from({length:6},()=>CODECH[rnd(CODECH.length)]).join('');
 const hashCode=()=>{const m=/^#arena-([a-z0-9]{4,12})$/.exec(location.hash||'');return m?m[1]:''};
 async function webRoom(){
@@ -807,14 +830,15 @@ function leaveNet(){
 function players(){
   if(!arena)return[];let l;try{l=arena.peers()}catch(e){return[]}
   return l.filter(p=>p.presence&&p.presence.g===SLUG&&p.presence.pl===1&&typeof p.presence.id==='string'&&!(p.isMe&&!p.sameTab))
-    .sort((a,b)=>(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
+    // a hidden tab gets few or no frames from the browser, so it never leads: the first visible player is the host
+    .sort((a,b)=>((a.presence.hd?1:0)-(b.presence.hd?1:0))||(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
 }
 function isHost(){const p=players();return!p.length||p[0].presence.id===myId}
 function present(id){if(mode!=='net')return true;if(String(id).startsWith('bot'))return true;return players().some(p=>p.presence.id===id)}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<(GAME.pubMs||70))return;
-  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
+  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,hd:myHid,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
   const s=JSON.stringify(p);
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
@@ -844,11 +868,20 @@ function netTick(){
       if(rd.length>=need&&(rd.length===Math.min(GAME.max,ps.length)||now-rdySince>8000)){rdySince=0;dStartMatch(rd.map(p=>p.presence.id))}
     }
   }
+  hostCheck();
   for(const p of ps){const s=p.presence.s;if(Array.isArray(s))for(const e of s.slice(0,8))if(e&&typeof e==='object')GAME.apply(e,p.presence.id,p.presence.id===(host&&host.presence.id))}
   if(myRdy>M.mt+1)myRdy=0;
   renderLobby();publish();
 }
 setInterval(netTick,100);
+// leaving the tab hands the match over to the next visible player; coming back you queue up behind them,
+// so the match does not bounce back to a state that is a little old
+function hostCheck(){const h=mode==='net'&&!!arena&&isHost();if(h!==wasHost){const was=wasHost;wasHost=h;if(was!==null&&GAME.hostChange)GAME.hostChange(h)}}
+document.addEventListener('visibilitychange',()=>{
+  const h=document.hidden?1:0;if(h===myHid)return;myHid=h;
+  if(!h&&mode==='net'&&arena)joinTs=Date.now();
+  publish(true);
+});
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
 
 /* ---------- overlay ---------- */

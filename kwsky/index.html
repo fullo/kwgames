@@ -87,6 +87,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .sb li{flex:1 1 40%;padding:2px 8px;font-size:13px;border-radius:10px}
   .rdl,.help{display:none}
 }
+/* phone held sideways: little height, so thin bar, thin side panel, and the pad floats over the corners of the game */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.help,.rdl{display:none}
+  .top{min-height:40px;padding:4px 12px}
+  .logo{font-size:22px}
+  .tg{min-height:34px;padding:2px 12px;font-size:13px}
+  .stage{padding:0 10px 8px;gap:10px}
+  .side{width:180px}
+  .sb li{padding:3px 8px;font-size:13px}
+  .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
+  .pad .grp,.pad button{pointer-events:auto}
+  .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
+}
 .pad{padding-left:8px;padding-right:8px}.pad .grp{gap:6px}.pad button{width:60px;height:62px;font-size:22px}.pad .big{width:96px;font-size:30px}@media (pointer:coarse) and (max-height:520px) and (orientation:landscape){.keys{display:none}.top{min-height:36px;padding:2px 10px}.side{display:none}.pad{padding-top:2px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.pad button{height:52px}.stage{padding-bottom:4px}}
 </style>
 </head>
@@ -246,7 +259,7 @@ function nextStage(){
   const r=mul32(hsh(S.seed,S.st*7+1));
   let p=Math.floor(r()*PALS.length);if(S.st>1&&p===S.pa)p=(p+1+Math.floor(r()*(PALS.length-1)))%PALS.length;
   S.pp=S.st>1?S.pa:p;S.pa=p;S.palT=S.st>1?0:1;
-  S.boss=null;S.plan=planStage(S.st,r);S.ph=S.st%4===0?'boss':'go';
+  S.boss=null;S.plan=planStage(S.st,mul32(hsh(S.seed,S.st*7+2)));S.ph=S.st%4===0?'boss':'go';
   banner('Tappa '+S.st,S.st===1?2.5:2.2);
   if(S.st>1)for(const id in S.pl){const q=S.pl[id];if(q.hp<=0&&present(id)){q.hp=1;const o=posOf(id);if(o)ev(7,o.x,o.y,0,M.sl.indexOf(id))}}
 }
@@ -350,7 +363,7 @@ function hitEn(e,s){
 function stepWorld(dt){
   S.T+=dt;S.t+=dt;
   while(S.wi<S.plan.length&&S.t>=S.plan[S.wi].t){spawnWave(S.plan[S.wi]);S.wi++}
-  if(S.ph==='go'){if(S.wi>=S.plan.length&&!S.en.length&&S.t>S.plan[S.plan.length-1].t+2)clearStage()}
+  if(S.ph==='go'){if(S.wi>=S.plan.length&&!S.en.length&&S.t>(S.plan.length?S.plan[S.plan.length-1].t:0)+2)clearStage()}
   else if(S.ph==='clr'){S.clrT-=dt;if(S.clrT<=0)nextStage()}
   S.obT-=dt;if(S.obT<=0&&S.ph!=='clr'){randomOb();S.obT=Math.max(.6,1.5-.06*S.st)*(S.boss?1.8:1)*(.7+S.rng()*.6)}
   for(const e of S.en){const px=e.x,py=e.y,pz=e.z;if(e.k<3)stepEn(e,dt);e._p=[px,py,pz]}
@@ -434,9 +447,14 @@ function extrapolate(dt){
   if(S.bt>0)S.bt-=dt;
 }
 function stepMyShots(dt){for(const id in me){const m=me[id];for(const s of m.shots)s.z+=VSHOT*dt;m.shots=m.shots.filter(s=>s.z<ZSHOT)}}
+// what a new host needs to keep each enemy on its path (see hostChange)
+const PK=[['hx','hy','hz','hold','ph','ft'],['ox','oy','A','w','ph','fz'],['cx','cy','R','w','ph'],[],['i']];
+function pP(e){const k=PK[e.k].map(n=>r2(e.p[n]));if(e.k<3)k.push(r2(e.a),r2(e.b));return k}
+function uP(e,a){const ks=PK[e.k],p={};ks.forEach((n,i)=>{p[n]=num(a[i],-999,999,0)});e.p=p;if(e.k<3){e.a=num(a[ks.length],0,1e5,0);e.b=num(a[ks.length+1],0,1e5,0)}}
 function pack(){
   return{sd:S.seed,st:S.st,sp:r2(S.sp),T:r2(S.T),pa:S.pa,ph:S.ph,bn:S.bn,bt:r2(Math.max(0,S.bt)),sc:S.sc,eid:S.eid,
-    en:S.en.map(e=>[e.id,e.k,r2(e.x),r2(e.y),r2(e.z),r2(e.vx),r2(e.vy),r2(e.vz),e.hp,e.c,e.sh?1:0,e.mhp,e.k===0?e.st:0]),
+    en:S.en.map(e=>[e.id,e.k,r2(e.x),r2(e.y),r2(e.z),r2(e.vx),r2(e.vy),r2(e.vz),e.hp,e.c,e.sh?1:0,e.mhp,e.k===0?e.st:0,pP(e)]),
+    t:r2(S.t),wi:S.wi,obT:r2(S.obT),clrT:r2(S.clrT),bo:S.boss?[r2(S.boss.a),S.boss.ent,r2(S.boss.ft),r2(S.boss.sf)]:0,
     ob:S.ob.map(o=>[o.id,o.k,r2(o.x),r2(o.z),r2(o.h),r2(o.s),o.c]),
     pe:S.pe.map(p=>[p.id,r2(p.x),r2(p.y),r2(p.z),r2(p.vx),r2(p.vy),r2(p.vz)]),
     sh:S.sh.map(s=>[M.sl.indexOf(s.o),s.q,r2(s.x),r2(s.y),r2(s.z)]),
@@ -451,9 +469,10 @@ function unpack(k){
   const ex=clamp(S.ct-T,0,.5);
   const pa=num(k.pa,0,PALS.length-1,0)|0;if(pa!==S.pa){S.pp=S.st?S.pa:pa;S.pa=pa;S.palT=S.st?0:1}
   S.st=num(k.st,0,1e5,0)|0;S.sp=num(k.sp,0,30,9);S.ph=['go','boss','clr'].includes(k.ph)?k.ph:'go';S.sc=num(k.sc,0,1e9,0)|0;S.eid=num(k.eid,0,1e9,0)|0;
-  S.bn=str(k.bn,40);S.bt=num(k.bt,0,5,0);
+  S.bn=str(k.bn,40);S.bt=num(k.bt,0,5,0);S.t=num(k.t,0,1e5,0)+ex;S.wi=num(k.wi,0,99,0)|0;S.obT=num(k.obT,-5,10,1);S.clrT=num(k.clrT,-5,10,0);
+  S.bo=Array.isArray(k.bo)?k.bo.map(v=>num(v,-10,1e5,0)):0;
   S.en=AR(k.en,60).map(a=>{const e={id:num(a[0],0,1e9,0)|0,k:num(a[1],0,4,0)|0,x:num(a[2],-5,5,0),y:num(a[3],-2,5,0),z:num(a[4],-3,60,0),vx:num(a[5],-50,50,0),vy:num(a[6],-50,50,0),vz:num(a[7],-50,50,0),hp:num(a[8],0,99,1)|0,c:num(a[9],0,5,0)|0,sh:a[10]?1:0,mhp:num(a[11],1,99,1)|0,st:num(a[12],0,2,0)|0,r:.1};
-    e.r=[.13,.14,.1,.27,.19][e.k];e.x+=e.vx*ex;e.y+=e.vy*ex;e.z+=e.vz*ex;e.a=S.ct;return e});
+    uP(e,Array.isArray(a[13])?a[13]:[]);e.r=[.13,.14,.1,.27,.19][e.k];e.x+=e.vx*ex;e.y+=e.vy*ex;e.z+=e.vz*ex;e.a=S.ct;return e});
   S.ob=AR(k.ob,40).map(a=>({id:num(a[0],0,1e9,0)|0,k:num(a[1],0,1,0)|0,x:num(a[2],-3,3,0),z:num(a[3],-3,60,0)-S.sp*ex,h:num(a[4],0,3,1),s:num(a[5],.01,.5,.1),c:num(a[6],0,5,0)|0}));
   S.pe=AR(k.pe,60).map(a=>{const p={id:num(a[0],0,1e9,0)|0,x:num(a[1],-5,5,0),y:num(a[2],-2,5,0),z:num(a[3],-3,60,0),vx:num(a[4],-20,20,0),vy:num(a[5],-20,20,0),vz:num(a[6],-40,20,0)};p.x+=p.vx*ex;p.y+=p.vy*ex;p.z+=p.vz*ex;return p});
   S.sh=AR(k.sh,50).map(a=>({o:M.sl[num(a[0],-1,7,-1)|0]||'',q:num(a[1],0,1e9,0)|0,x:num(a[2],-2,2,0),y:num(a[3],-1,3,0),z:num(a[4],-1,40,0)+VSHOT*ex}));
@@ -741,7 +760,7 @@ const GAME={dbg:{dMochi,get S(){return S},get me(){return me},get view(){return 
   apply(e,pid){
     if(!e||e.k!=='p'||e.i!==pid||pid===myId||e.r!==M.rd||!M.sl.includes(pid))return;
     const x=num(e.x,-1,1,0),y=num(e.y,YMIN,YMAX,.8);
-    const v=view[pid]||(view[pid]={x,y,tx:x,ty:y,f:0});v.tx=x;v.ty=y;v.f=e.f?1:0;
+    const v=view[pid]||(view[pid]={x,y,tx:x,ty:y,f:0});v.tx=x;v.ty=y;v.f=e.f?1:0;v.h=num(e.h,0,1e6,0)|0;
     if(!director()||!S||S.view)return;
     const q=S.pl[pid];if(!q)return;
     const h=num(e.h,0,1e6,0)|0;if(lastH[pid]==null)lastH[pid]=0;let n=0;while(lastH[pid]<h&&n<3){lastH[pid]++;n++;applyHit(pid)}lastH[pid]=Math.max(lastH[pid],h);
@@ -751,6 +770,24 @@ const GAME={dbg:{dMochi,get S(){return S},get me(){return me},get view(){return 
       S.sh.push({o:pid,q:sq,x:num(a[1],-1,1,v.x),y:num(a[2],0,YMAX,v.y),z:2});
     }
     q.lq=lastQ[pid]||0;
+  },
+  // the host left (tab hidden): this browser takes over the world it last received and carries on
+  hostChange(now){
+    if(!S||!['count','run','end'].includes(M.ph)){if(S&&!now){S.view=true;S.ct=S.T}return}
+    if(!now){S.view=true;S.ct=S.T;return}
+    if(!S.view)return;
+    S.view=false;S.T=S.ct;S.rng=mul32(hsh(S.seed,(S.eid+7)*131));
+    S.plan=S.st?planStage(S.st,mul32(hsh(S.seed,S.st*7+2))):[];S.wi=Math.min(S.wi,S.plan.length);
+    for(const e of S.en){e.dead=0;if(!e.p)e.p={};if(e.k===4&&e.p.i==null)e.p.i=0}
+    const h=S.en.find(e=>e.k===3);
+    if(h){const b=Array.isArray(S.bo)?S.bo:[0,0,2,1.5],segs=S.en.filter(e=>e.k===4).sort((p,q)=>p.p.i-q.p.i);
+      S.boss={h:h.id,a:b[0],ent:b[1]?1:0,ft:b[2],sf:b[3],n:segs.length,hist:[[h.x,h.y,h.z]].concat(segs.map(e=>[e.x,e.y,e.z]))}}
+    else S.boss=null;
+    S.nid=Math.max(S.nid,...S.en.map(e=>e.id+1),...S.ob.map(o=>o.id+1),...S.pe.map(p=>p.id+1),1);
+    for(const id of M.sl){const q=S.pl[id];if(!q)continue;lastQ[id]=q.lq||0;lastH[id]=view[id]&&view[id].h||0}
+    // my own bubbles still in flight go into the world
+    for(const id in me){const m=me[id];for(const sh of m.shots)if(!S.sh.some(x=>x.o===id&&x.q===sh.q))S.sh.push({o:id,q:sh.q,x:sh.x,y:sh.y,z:sh.z});m.shots=[];m.sent=[]}
+    S.sh=S.sh.filter(x=>x.o);
   },
   adopt(m){M.sk=null;if(m&&m.sk&&typeof m.sk==='object')unpack(m.sk)},
   scoreText(id){const q=S&&S.pl[id];if(!q)return'';return'♥'.repeat(q.hp)+'♡'.repeat(Math.max(0,HEARTS-q.hp))+' '+q.po},
@@ -864,7 +901,7 @@ function toTitle(){leaveNet();mode='idle';paused=false;resetMatch();localIds=[];
 
 /* ---------- network: presence only, like the other kwGames ---------- */
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0;
+let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0,myHid=0,wasHost=null;
 const newCode=()=>Array.from({length:6},()=>CODECH[rnd(CODECH.length)]).join('');
 const hashCode=()=>{const m=/^#arena-([a-z0-9]{4,12})$/.exec(location.hash||'');return m?m[1]:''};
 async function webRoom(){
@@ -918,14 +955,15 @@ function leaveNet(){
 function players(){
   if(!arena)return[];let l;try{l=arena.peers()}catch(e){return[]}
   return l.filter(p=>p.presence&&p.presence.g===SLUG&&p.presence.pl===1&&typeof p.presence.id==='string'&&!(p.isMe&&!p.sameTab))
-    .sort((a,b)=>(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
+    // a hidden tab gets few or no frames from the browser, so it never leads: the first visible player is the host
+    .sort((a,b)=>((a.presence.hd?1:0)-(b.presence.hd?1:0))||(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
 }
 function isHost(){const p=players();return!p.length||p[0].presence.id===myId}
 function present(id){if(mode!=='net')return true;if(String(id).startsWith('bot'))return true;return players().some(p=>p.presence.id===id)}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<(GAME.pubMs||70))return;
-  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
+  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,hd:myHid,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
   const s=JSON.stringify(p);
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
@@ -955,11 +993,20 @@ function netTick(){
       if(rd.length>=need&&(rd.length===Math.min(GAME.max,ps.length)||now-rdySince>8000)){rdySince=0;dStartMatch(rd.map(p=>p.presence.id))}
     }
   }
+  hostCheck();
   for(const p of ps){const s=p.presence.s;if(Array.isArray(s))for(const e of s.slice(0,8))if(e&&typeof e==='object')GAME.apply(e,p.presence.id,p.presence.id===(host&&host.presence.id))}
   if(myRdy>M.mt+1)myRdy=0;
   renderLobby();publish();
 }
 setInterval(netTick,100);
+// leaving the tab hands the match over to the next visible player; coming back you queue up behind them,
+// so the match does not bounce back to a state that is a little old
+function hostCheck(){const h=mode==='net'&&!!arena&&isHost();if(h!==wasHost){const was=wasHost;wasHost=h;if(was!==null&&GAME.hostChange)GAME.hostChange(h)}}
+document.addEventListener('visibilitychange',()=>{
+  const h=document.hidden?1:0;if(h===myHid)return;myHid=h;
+  if(!h&&mode==='net'&&arena)joinTs=Date.now();
+  publish(true);
+});
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
 
 /* ---------- overlay ---------- */

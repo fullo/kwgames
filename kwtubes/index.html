@@ -87,6 +87,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .sb li{flex:1 1 40%;padding:2px 8px;font-size:13px;border-radius:10px}
   .rdl,.help{display:none}
 }
+/* phone held sideways: little height, so thin bar, thin side panel, and the pad floats over the corners of the game */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.help,.rdl{display:none}
+  .top{min-height:40px;padding:4px 12px}
+  .logo{font-size:22px}
+  .tg{min-height:34px;padding:2px 12px;font-size:13px}
+  .stage{padding:0 10px 8px;gap:10px}
+  .side{width:180px}
+  .sb li{padding:3px 8px;font-size:13px}
+  .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
+  .pad .grp,.pad button{pointer-events:auto}
+  .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
+}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:520px){.pad{display:none!important}}.pad button{font-size:13px;font-weight:600;line-height:1.05;width:80px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.pad button b{font-size:22px;line-height:1}
 </style>
 </head>
@@ -352,6 +365,21 @@ function botStep(b,dt){
   setTimeout(()=>{if(B.get(b.id)===b&&b.sel===mv[0]&&canAct(b)){if(!pour(b,mv[0],mv[1])){b.plan=null;b.sel=-1}}},350/sp);
   b.think=.8+Math.random()*1.1+(b.t[mv[0]]&&b.t[mv[0]].length>3?.3:0);
 }
+/* host hand-over: the new host rebuilds each bot from what the old host last published and plays on from there;
+   a former host stops driving bots and shows them as remote boards */
+function takeBot(b){
+  b.kind='bot';b.anim=null;b.plan=null;b.sel=-1;b.hint=null;b.hist=[];b.freeze=0;b.think=1+Math.random();b._cheer=0;
+  const L=getLevel(M.seed,b.idx);if(!L)return;b.L=L;
+  b.hidS=new Set();b.seen=new Set();
+  b.init={t:L.tubes.slice(),ids:L.tubes.map(x=>[...x].map(()=>uid++))};L.hid.forEach((h,ti)=>h.forEach((q,k)=>{if(q)b.hidS.add(b.init.ids[ti][k])}));
+  if(b.disp&&b.dcaps&&b.dcaps.length>=L.caps.length){
+    b.t=b.disp.map(x=>x.toLowerCase());b.caps=b.dcaps.slice();b.bonus=b.caps.length>L.caps.length;
+    b.ids=b.disp.map(x=>[...x].map(c=>{const q=uid++;if(c>='A'&&c<='L')b.hidS.add(q);return q}));
+  }else{b.t=b.init.t.slice();b.ids=b.init.ids.map(a=>a.slice());b.caps=L.caps.slice();b.bonus=false}
+  reveal(b);
+  b.clearT=!b.ft&&solvedT(b.t)?1:0;
+}
+function dropBot(b){b.disp=enc(b).split('|');b.dcaps=b.caps.slice();b.kind='remote';b.anim=null;b.plan=null;b.clearT=0;b.freeze=0}
 /* network form: tubes joined by |, uppercase = still hidden; caps as digits */
 function enc(b){return b.t.map((x,i)=>[...x].map((c,k)=>isHid(b,i,k)?c.toUpperCase():c).join('')).join('|')}
 function dec(s){if(typeof s!=='string'||s.length>140)return null;const a=s.split('|');if(a.length>16||!a.every(x=>/^[a-lA-L]{0,6}$/.test(x)))return null;return a}
@@ -369,6 +397,7 @@ const GAME={
   pauseText:'Le gelatine riposano, le provette aspettano.',
   mInit(){return{seed:1,N:RACE_N,dur:RACE_MS,st:RACE_START}},
   reset(){B.clear()},
+  hostChange(h){if(mode!=='net')return;for(const b of B.values()){if(!b.id.startsWith('bot'))continue;if(h&&b.kind==='remote')takeBot(b);else if(!h&&b.kind==='bot')dropBot(b)}},
   resize(){checkPad()},
   roundInit(){M.seed=1+rnd(2147483646);M.N=RACE_N;M.dur=RACE_MS;M.st=mode==='solo'?0:RACE_START},
   onRound(){B.clear();M.sl.forEach((id,i)=>{const b=newBoard(id,i);B.set(id,b);loadLevel(b,mode==='solo'?0:M.st)})},
@@ -710,7 +739,7 @@ function toTitle(){leaveNet();mode='idle';paused=false;resetMatch();localIds=[];
 
 /* ---------- network: presence only, like the other kwGames ---------- */
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0;
+let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0,myHid=0,wasHost=null;
 const newCode=()=>Array.from({length:6},()=>CODECH[rnd(CODECH.length)]).join('');
 const hashCode=()=>{const m=/^#arena-([a-z0-9]{4,12})$/.exec(location.hash||'');return m?m[1]:''};
 async function webRoom(){
@@ -764,14 +793,15 @@ function leaveNet(){
 function players(){
   if(!arena)return[];let l;try{l=arena.peers()}catch(e){return[]}
   return l.filter(p=>p.presence&&p.presence.g===SLUG&&p.presence.pl===1&&typeof p.presence.id==='string'&&!(p.isMe&&!p.sameTab))
-    .sort((a,b)=>(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
+    // a hidden tab gets few or no frames from the browser, so it never leads: the first visible player is the host
+    .sort((a,b)=>((a.presence.hd?1:0)-(b.presence.hd?1:0))||(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
 }
 function isHost(){const p=players();return!p.length||p[0].presence.id===myId}
 function present(id){if(mode!=='net')return true;if(String(id).startsWith('bot'))return true;return players().some(p=>p.presence.id===id)}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<(GAME.pubMs||70))return;
-  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
+  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,hd:myHid,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
   const s=JSON.stringify(p);
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
@@ -801,11 +831,20 @@ function netTick(){
       if(rd.length>=need&&(rd.length===Math.min(GAME.max,ps.length)||now-rdySince>8000)){rdySince=0;dStartMatch(rd.map(p=>p.presence.id))}
     }
   }
+  hostCheck();
   for(const p of ps){const s=p.presence.s;if(Array.isArray(s))for(const e of s.slice(0,8))if(e&&typeof e==='object')GAME.apply(e,p.presence.id,p.presence.id===(host&&host.presence.id))}
   if(myRdy>M.mt+1)myRdy=0;
   renderLobby();publish();
 }
 setInterval(netTick,100);
+// leaving the tab hands the match over to the next visible player; coming back you queue up behind them,
+// so the match does not bounce back to a state that is a little old
+function hostCheck(){const h=mode==='net'&&!!arena&&isHost();if(h!==wasHost){const was=wasHost;wasHost=h;if(was!==null&&GAME.hostChange)GAME.hostChange(h)}}
+document.addEventListener('visibilitychange',()=>{
+  const h=document.hidden?1:0;if(h===myHid)return;myHid=h;
+  if(!h&&mode==='net'&&arena)joinTs=Date.now();
+  publish(true);
+});
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
 
 /* ---------- overlay ---------- */

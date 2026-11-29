@@ -31,6 +31,7 @@ C'è solo la presence: si usano le stanze Claude come artifact, e lo user state 
 
 - **Chi crea l'arena** sceglie il seme e pubblica `m` con il seme, la fase, i posti, il traguardo (5 livelli) e la durata (6 minuti). Decide lui quando la gara finisce e muove i bot.
 - **Ogni giocatore** risolve i livelli nel proprio browser e pubblica a che livello è, quanti ne ha finiti, le mosse, il tempo d'arrivo e dove sono gelatine e mochi. Il livello degli altri non viaggia in rete: ognuno lo ricostruisce dal seme.
+- **Se chi regge l'arena mette la scheda in secondo piano**, il ruolo passa al primo giocatore con la scheda visibile. Il nuovo regista riprende i bot dal punto che aveva visto per ultimo (livello, gelatine, mochi, contatori) e ricalcola la soluzione da lì. Il timer e la fine della gara continuano dal suo `M`.
 - **I bot** aspettano qualche secondo (di più con più gelatine) e poi giocano la soluzione del risolutore, un passo ogni mezzo secondo circa: ci mettono un tempo legato al par.
 
 Il file importa `../trystero.js`, che sta nella radice del repository.

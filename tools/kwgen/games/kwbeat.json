@@ -1,0 +1,6 @@
+{"name":"Beat","room":"kq","idea":"a candy dance floor: four lanes of arrows with faces fall on a beat that is generated with the song",
+"keys":"← ↓ ↑ → oppure D F J K",
+"help":["Le frecce cadono nelle quattro corsie: premi il tasto giusto quando passano sulla <b>linea</b>.","<b>Perfetto</b>, <b>Ottimo</b> o <b>Bene</b> a seconda del tempo; le note di fila fanno <b>combo</b> e valgono di più.","Ogni round è una canzone nuova; vince chi fa il punteggio più alto, e la partita chi vince <b>2 canzoni</b>.","La batteria suona sempre, è il tempo su cui giocare; «Musica» aggiunge basso e accordi.","Sul telefono tocca le corsie o i quattro tasti in basso.","Due sullo stesso PC: <b>sinistra</b> A S W D; <b>destra</b> le frecce."],
+"pad":["<button data-a=\"0\" aria-label=\"Sinistra\">←</button>","<button data-a=\"1\" aria-label=\"Giù\">↓</button>","<button data-a=\"2\" aria-label=\"Su\">↑</button>","<button data-a=\"3\" aria-label=\"Destra\">→</button>"],
+"css":".pad button{width:72px}",
+"music":{"bpm":120,"root":60,"sc":[0,2,4,7,9],"prog":[0],"vol":0.0001,"swing":false,"kick":"................","snare":"................","hat":"................","bass":"................","bw":"sine","arp":"................","aw":"sine","lead":"................................","lw":"sine"}}

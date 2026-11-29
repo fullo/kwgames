@@ -87,6 +87,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .sb li{flex:1 1 40%;padding:2px 8px;font-size:13px;border-radius:10px}
   .rdl,.help{display:none}
 }
+/* phone held sideways: little height, so thin bar, thin side panel, and the pad floats over the corners of the game */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.help,.rdl{display:none}
+  .top{min-height:40px;padding:4px 12px}
+  .logo{font-size:22px}
+  .tg{min-height:34px;padding:2px 12px;font-size:13px}
+  .stage{padding:0 10px 8px;gap:10px}
+  .side{width:180px}
+  .sb li{padding:3px 8px;font-size:13px}
+  .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
+  .pad .grp,.pad button{pointer-events:auto}
+  .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
+}
 .pad{padding-left:8px;padding-right:8px}.pad .grp{gap:6px}.pad button{width:52px;height:62px;font-size:22px}@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){.side{display:none}.stage{padding:0 6px 6px}.top{min-height:40px;padding:2px 10px}.keys{display:none}.pad{position:fixed;left:0;right:0;bottom:0;padding:0 14px 12px;pointer-events:none;z-index:5;background:none}.pad button{pointer-events:auto;opacity:.78;width:60px;height:56px}}
 </style>
 </head>
@@ -310,7 +323,10 @@ let lastSeq={},lastN=-1,pubN=0,buddy=!!store.get('kwrun-buddy',false),best=store
 function freshWS(){return{rd:M.rd,mt:M.mt,t:0,en:[],eb:[],pk:[],shots:[],nid:1,amb:4,bt:{lob:2.5,spr:1.5,hat:3.5}}}
 function ensureWS(){if(!WS||WS.rd!==M.rd||WS.mt!==M.mt){WS=freshWS();
   // a new host takes over from the last published state
-  for(const a of M.E||[])WS.en.push(Object.assign(newEnemy(a[1],a[2],a[3]),{i:a[0],hp:a[4],a:a[5],f:a[6],dead:a[7]?.2:0}));
+  for(const a of M.E||[]){const t=a[1],e=Object.assign(newEnemy(t,a[2],a[3]),{i:a[0],hp:a[4],a:a[5],f:a[6],dead:a[7]?.2:0});
+    e.mx=t===5?10+4*lvMul():t===2?4+Math.floor(lvMul()/3):e.hp;if(t===3)e.vx=-(85+5*lvMul());if(t===5)e.k=a[3]<220?0:a[3]<320?1:2;
+    // a mirrored drone keeps its swing around where it is now
+    if(t===3){e.hy=a[3];e.ph=-WS.t*2.4}WS.en.push(e)}
   for(const a of M.B||[])WS.eb.push({i:a[0],x:a[1],y:a[2],vx:a[3],vy:a[4],k:a[5],life:6});
   for(const a of M.K||[])WS.pk.push({i:a[0],k:a[1],x:a[2],y:a[3],vy:0,life:12});
   WS.nid=Math.max(1,num(M.nid,1,1e9,1)|0)}}
@@ -638,6 +654,11 @@ const GAME={
         spawnShots(L,id,num(s[1],-50,LV.C*TS+50,0),num(s[2],-200,WH+50,0),num(s[3],0,7,0)|0,num(s[4],0,3,0)|0,age)}
       lastSeq[id]=ls}
     if(director()&&WS&&Array.isArray(e.p))for(const q of e.p.slice(0,6)){const k=WS.pk.findIndex(p=>p.i===q);if(k>=0)WS.pk.splice(k,1)}
+  },
+  // the host role moved: the new host rebuilds the world from the last state it adopted, the old one goes back to mirroring
+  hostChange(isHost){
+    if(isHost){WS=null;ensureWS();VIS=[];for(const h of HE.values())h.ev=h.ev.filter(e=>performance.now()-e[5]<600)}
+    else{WS=null;lastN=-1;MI.em.clear();MI.bm.clear();MI.km.clear();MI.en=[];MI.eb=[];MI.pk=[];VIS=[]}
   },
   adopt(m){
     M.seed=num(m.seed,1,2147483647,1)|0;M.lv=num(m.lv,1,9999,1)|0;M.lw=num(m.lw,0,1e6,0);M.ba=m.ba?1:0;M.done=m.done?1:0;M.dn=num(m.dn,-10,10,0);
@@ -967,7 +988,7 @@ function toTitle(){leaveNet();mode='idle';paused=false;resetMatch();localIds=[];
 
 /* ---------- network: presence only, like the other kwGames ---------- */
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0;
+let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0,myHid=0,wasHost=null;
 const newCode=()=>Array.from({length:6},()=>CODECH[rnd(CODECH.length)]).join('');
 const hashCode=()=>{const m=/^#arena-([a-z0-9]{4,12})$/.exec(location.hash||'');return m?m[1]:''};
 async function webRoom(){
@@ -1021,14 +1042,15 @@ function leaveNet(){
 function players(){
   if(!arena)return[];let l;try{l=arena.peers()}catch(e){return[]}
   return l.filter(p=>p.presence&&p.presence.g===SLUG&&p.presence.pl===1&&typeof p.presence.id==='string'&&!(p.isMe&&!p.sameTab))
-    .sort((a,b)=>(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
+    // a hidden tab gets few or no frames from the browser, so it never leads: the first visible player is the host
+    .sort((a,b)=>((a.presence.hd?1:0)-(b.presence.hd?1:0))||(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
 }
 function isHost(){const p=players();return!p.length||p[0].presence.id===myId}
 function present(id){if(mode!=='net')return true;if(String(id).startsWith('bot'))return true;return players().some(p=>p.presence.id===id)}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<(GAME.pubMs||70))return;
-  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
+  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,hd:myHid,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
   const s=JSON.stringify(p);
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
@@ -1058,11 +1080,20 @@ function netTick(){
       if(rd.length>=need&&(rd.length===Math.min(GAME.max,ps.length)||now-rdySince>8000)){rdySince=0;dStartMatch(rd.map(p=>p.presence.id))}
     }
   }
+  hostCheck();
   for(const p of ps){const s=p.presence.s;if(Array.isArray(s))for(const e of s.slice(0,8))if(e&&typeof e==='object')GAME.apply(e,p.presence.id,p.presence.id===(host&&host.presence.id))}
   if(myRdy>M.mt+1)myRdy=0;
   renderLobby();publish();
 }
 setInterval(netTick,100);
+// leaving the tab hands the match over to the next visible player; coming back you queue up behind them,
+// so the match does not bounce back to a state that is a little old
+function hostCheck(){const h=mode==='net'&&!!arena&&isHost();if(h!==wasHost){const was=wasHost;wasHost=h;if(was!==null&&GAME.hostChange)GAME.hostChange(h)}}
+document.addEventListener('visibilitychange',()=>{
+  const h=document.hidden?1:0;if(h===myHid)return;myHid=h;
+  if(!h&&mode==='net'&&arena)joinTs=Date.now();
+  publish(true);
+});
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
 
 /* ---------- overlay ---------- */

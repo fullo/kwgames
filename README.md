@@ -39,6 +39,12 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWRun | [`kwrun/`](kwrun/) | Corsa e spari a scorrimento in un mondo di dolci, livelli generati e un boss alla fine, anche in squadra |
 | KWTubes | [`kwtubes/`](kwtubes/) | Provette di gelatine da riordinare per colore, livelli verificati da un risolutore, gara fino a 4 |
 
+## Impianto comune
+
+I giochi da KWMerge in poi nascono da un impianto comune in [`tools/kwgen/`](tools/kwgen/): un modello HTML con lobby, rete e musica, più due file per gioco. Gli `index.html` di questi giochi si rigenerano con `python3 tools/kwgen/gen.py --all`.
+
+In rete, se chi ha creato l'arena mette la scheda in secondo piano, un altro giocatore prende il suo posto e la partita continua.
+
 ## Link a una partita
 
 Per invitare qualcuno nella stessa arena:

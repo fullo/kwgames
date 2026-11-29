@@ -87,6 +87,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .sb li{flex:1 1 40%;padding:2px 8px;font-size:13px;border-radius:10px}
   .rdl,.help{display:none}
 }
+/* phone held sideways: little height, so thin bar, thin side panel, and the pad floats over the corners of the game */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.help,.rdl{display:none}
+  .top{min-height:40px;padding:4px 12px}
+  .logo{font-size:22px}
+  .tg{min-height:34px;padding:2px 12px;font-size:13px}
+  .stage{padding:0 10px 8px;gap:10px}
+  .side{width:180px}
+  .sb li{padding:3px 8px;font-size:13px}
+  .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
+  .pad .grp,.pad button{pointer-events:auto}
+  .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
+}
 .pad{justify-content:center}.pad button{width:auto;min-width:132px;padding:0 16px;font-size:20px}.pad button.sel{background:#ffd84a;color:#2b1846;border-color:#d9a800}@media (max-height:520px){.pad{display:none}.top{min-height:40px;padding:4px 10px}.logo{font-size:20px}.keys{display:none}.help{display:none}.side{width:170px}.stage{padding:0 8px 8px;gap:8px}}
 </style>
 </head>
@@ -565,6 +578,22 @@ const GAME={
     const b=Bd.get(str(e.i,12));if(!b||b.kind!=='remote'||e.r!==M.rd)return;
     b.done=num(e.d,0,99,0)|0;b.prog=num(e.p,0,1000,0)/1000;b.hearts=num(e.h,0,3,3)|0;b.ft=num(e.ft,0,1e8,0);
   },
+  // host hand-over: the new host takes the bots over from what the old host last published
+  // (pictures done, progress, hearts, finish time); the old host lets them go back to remote
+  hostChange(h){
+    if(mode!=='net'||!['count','run','end'].includes(M.ph))return;
+    M.sl.forEach((id,i)=>{if(!id.startsWith('bot'))return;let b=Bd.get(id);
+      if(!h){if(b&&b.kind==='bot')b.kind='remote';return}
+      if(!b){b=newBoard(id,i);Bd.set(id,b)}
+      if(b.kind!=='remote')return;
+      const done=b.done,prog=b.prog,hearts=b.hearts,ft=b.ft;b.kind='bot';
+      if(done>=M.goal){b.k=Math.max(0,M.goal-1);loadPic(b);b.done=done;b.ft=ft||Math.max(1,performance.now()-runAt);b.fin=true;b.rev=true;b.revT=9;for(let j=0;j<b.pz.N*b.pz.N;j++)if(b.pz.sol[j])b.st[j]=1;b.filled=b.pz.total;b.prog=1;return}
+      b.k=done;loadPic(b);b.done=done;
+      // replay the solver order up to the progress it had reached (a picture still being revealed starts over clean)
+      if(prog<.999){const n=Math.round(prog*b.pz.total);for(let j=0;j<b.pz.ord.length&&b.filled<n;j++){b.st[b.pz.ord[j]]=1;b.filled++;lineCheck(b,b.pz.ord[j])}b.prog=b.filled/b.pz.total}
+      b.hearts=clamp(hearts,1,3);b.bt=.5+Math.random();
+    });
+  },
   adopt(m){M.seed=num(m.seed,1,2147483647,1)|0;M.goal=num(m.goal,1,10,NN_GOAL)|0;M.lim=num(m.lim,20,3600,NN_LIM)|0},
   scoreText(id){const b=Bd.get(id);if(mode==='solo')return b?'Liv. '+(b.k+1):'';return(b?Math.min(b.done,M.goal):0)+'/'+M.goal},
   roundLine(){
@@ -803,7 +832,7 @@ function toTitle(){leaveNet();mode='idle';paused=false;resetMatch();localIds=[];
 
 /* ---------- network: presence only, like the other kwGames ---------- */
 const CODECH='abcdefghjkmnpqrstuvwxyz23456789';
-let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0;
+let rdySince=0,room=null,arena=null,arenaCode='',netKind='',joinTs=0,lastPub='',pubT=0,myRdy=0,myHid=0,wasHost=null;
 const newCode=()=>Array.from({length:6},()=>CODECH[rnd(CODECH.length)]).join('');
 const hashCode=()=>{const m=/^#arena-([a-z0-9]{4,12})$/.exec(location.hash||'');return m?m[1]:''};
 async function webRoom(){
@@ -857,14 +886,15 @@ function leaveNet(){
 function players(){
   if(!arena)return[];let l;try{l=arena.peers()}catch(e){return[]}
   return l.filter(p=>p.presence&&p.presence.g===SLUG&&p.presence.pl===1&&typeof p.presence.id==='string'&&!(p.isMe&&!p.sameTab))
-    .sort((a,b)=>(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
+    // a hidden tab gets few or no frames from the browser, so it never leads: the first visible player is the host
+    .sort((a,b)=>((a.presence.hd?1:0)-(b.presence.hd?1:0))||(num(a.presence.j,0,1e15,0)-num(b.presence.j,0,1e15,0))||(a.presence.id<b.presence.id?-1:1));
 }
 function isHost(){const p=players();return!p.length||p[0].presence.id===myId}
 function present(id){if(mode!=='net')return true;if(String(id).startsWith('bot'))return true;return players().some(p=>p.presence.id===id)}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<(GAME.pubMs||70))return;
-  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
+  const p={g:SLUG,v:1,id:myId,n:myName,pl:1,j:joinTs,hd:myHid,rdy:myRdy,bo:botsPref?1:0,s:GAME.mine(),m:isHost()?M:null};
   const s=JSON.stringify(p);
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
@@ -894,11 +924,20 @@ function netTick(){
       if(rd.length>=need&&(rd.length===Math.min(GAME.max,ps.length)||now-rdySince>8000)){rdySince=0;dStartMatch(rd.map(p=>p.presence.id))}
     }
   }
+  hostCheck();
   for(const p of ps){const s=p.presence.s;if(Array.isArray(s))for(const e of s.slice(0,8))if(e&&typeof e==='object')GAME.apply(e,p.presence.id,p.presence.id===(host&&host.presence.id))}
   if(myRdy>M.mt+1)myRdy=0;
   renderLobby();publish();
 }
 setInterval(netTick,100);
+// leaving the tab hands the match over to the next visible player; coming back you queue up behind them,
+// so the match does not bounce back to a state that is a little old
+function hostCheck(){const h=mode==='net'&&!!arena&&isHost();if(h!==wasHost){const was=wasHost;wasHost=h;if(was!==null&&GAME.hostChange)GAME.hostChange(h)}}
+document.addEventListener('visibilitychange',()=>{
+  const h=document.hidden?1:0;if(h===myHid)return;myHid=h;
+  if(!h&&mode==='net'&&arena)joinTs=Date.now();
+  publish(true);
+});
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
 
 /* ---------- overlay ---------- */
