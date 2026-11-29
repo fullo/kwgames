@@ -4,6 +4,17 @@ Bolle di gelatina con la faccia rimbalzano su un paesaggio pastello che cambia a
 
 **Gioca:** https://fullo.github.io/kwgames/kwpang/
 
+## Personaggi
+
+Nel menu scegli chi far giocare. Cambia solo l'aspetto, le regole sono le stesse per tutti:
+
+- **Mochi**, l'orsetto giallo;
+- **Fragola**, il coniglietto rosa;
+- **Matcha**, la ranocchia verde;
+- **Mirtillo**, il pinguino blu.
+
+In due sullo stesso PC, chi sta a destra prende il personaggio successivo a quello scelto. In rete ognuno gioca con il proprio.
+
 ## Modi
 
 - **Da solo**, per il record, che resta salvato nel browser.
