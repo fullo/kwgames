@@ -23,6 +23,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,syst
 .top{display:flex;align-items:center;gap:14px;padding:8px max(16px,env(safe-area-inset-left,0px));min-height:52px;flex-wrap:wrap}
 .logo{font-weight:700;font-size:26px;letter-spacing:-.02em;line-height:1.05;margin:0}
 .logo span{color:var(--pink)}
+.logo a{color:inherit;text-decoration:none}
+.logo a:focus-visible{outline:3px solid var(--star);outline-offset:3px;border-radius:8px}
 .keys{font-size:13px;color:var(--lilac)}
 .nb{margin-left:auto;font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:4px 14px;border-radius:999px;border:0;background:var(--star);color:var(--bg);cursor:pointer;box-shadow:0 3px 0 #d9a800;white-space:nowrap}
 .tg{font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:4px 12px;border-radius:999px;border:2px solid #4a2e75;background:#3d2563;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -208,7 +210,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-o
 </head>
 <body>
 <header class="top">
-  <h1 class="logo">KW<span>Flag</span></h1>
+  <h1 class="logo"><a href="../" title="Tutti i giochi kwGames">KW<span>Flag</span></a></h1>
   <span class="keys">WASD o frecce · Spazio spara · Tab salta · Q lascia · Maiusc+M mappa · Maiusc+R radar</span>
   <button class="nb" id="arbtn" type="button">Arene</button>
   <button class="nb nb2" id="newmap" type="button">Nuova mappa</button>
