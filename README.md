@@ -32,6 +32,8 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWTwo | [`kwtwo/`](kwtwo/) | Mochi da far scorrere e fondere su una tavola 4×4 e 5×5, livelli senza fine e sfida a sassi |
 | KWNono | [`kwnono/`](kwnono/) | Nonogram con disegni kawaii generati, sempre risolvibili con la sola logica, gara fino a 4 |
 | KWFlow | [`kwflow/`](kwflow/) | Coppie di mochi da unire con nastri senza incroci, livelli generati senza fine, gara fino a 4 |
+| KWSky | [`kwsky/`](kwsky/) | Volo in finto 3D su una scacchiera di caramelle, tappe senza fine e un boss ogni 4, anche in squadra |
+| KWBlaster | [`kwblaster/`](kwblaster/) | Tiro a segno su binari attraverso scene di caramelle, robot di gomma e boss, anche in squadra |
 
 ## Link a una partita
 
