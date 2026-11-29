@@ -4,7 +4,7 @@ Giochini kawaii per il browser, uno per cartella, ognuno in un solo file HTML.
 
 Ogni gioco si può giocare in tre modi:
 
-- da soli, contro i bot o per il record (KWPop e KWNova non hanno bot: si gioca per il punteggio);
+- da soli, contro i bot o per il record (KWPop, KWNova e KWPang non hanno bot: si gioca per il punteggio);
 - in due sullo stesso schermo;
 - in rete con un codice arena.
 
