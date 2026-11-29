@@ -103,7 +103,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <main class="stage">
   <div class="well" id="well">
     <canvas id="cv" aria-label="Campo di gioco"></canvas>
-    <button class="skip" id="skip" hidden>Nuova partita</button>
+    <button class="skip" id="skip" hidden>Riparti</button>
     <div class="ov" id="ov"><div class="card" id="card"></div></div>
   </div>
   <aside class="side">
@@ -114,7 +114,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
       <ul>
         <li>Ogni dolcetto lascia un <b>nastro</b> dietro di sé. Chi tocca un nastro o il bordo è fuori dal round.</li>
         <li>L'ultimo ancora in pista vince il round. Chi arriva a <b>5 round</b> vince la partita.</li>
-        <li>Se esci e restano solo i bot il round va avanti veloce, oppure premi <b>Nuova partita</b>.</li>
+        <li>Se esci e restano solo i bot, premi <b>Riparti</b> per ricominciare subito.</li>
         <li>Lo <b>scatto</b> (spazio) ti fa correre per un attimo; poi si ricarica.</li>
         <li>Sul telefono: <b>scorri</b> sul campo per scegliere la direzione, oppure usa ◀ ▶ per girare e ⚡ per lo scatto.</li>
         <li>Due sullo stesso PC: <b>sinistra</b> WASD e Q per lo scatto; <b>destra</b> frecce e Invio.</li>
@@ -254,11 +254,10 @@ function update(dt){
   if(paused)return;
   if(director())dTick();
   const run=running()&&M.ph!=='end'&&M.ph!=='over'&&M.ph!=='lobby';
-  const ff=mode!=='net'&&localIds.length&&localIds.every(id=>!S.get(id)||!S.get(id).a)?3:1;  // everyone human is out: fast-forward the bots
   if(run)for(const s of S.values()){
     if(s.kind==='remote'||!s.a)continue;
-    s.bo=Math.max(0,s.bo-dt*ff);s.cd=Math.max(0,s.cd-dt*ff);
-    s.acc+=dt*ff*speed(s);
+    s.bo=Math.max(0,s.bo-dt);s.cd=Math.max(0,s.cd-dt);
+    s.acc+=dt*speed(s);
     while(s.acc>=1&&s.a){s.acc-=1;if(s.kind==='bot')botThink(s);step(s)}
   }
   for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt*1.1;if(q.life<=0)fx.splice(i,1)}
@@ -317,8 +316,6 @@ function draw(t){
   if(S.size&&(M.ph==='count'||M.ph==='run')&&now<runAt+700){
     const k=Math.ceil((runAt-now)/1000);big(k>0?String(k):'Via!',k>0?'#fff':'#ffd84a');
     if(now<runAt)for(const s of S.values()){const[a,b]=[ox+(s.x+.5)*cs,oy+(s.y+.5)*cs];g.font=`700 ${Math.max(11,cs*1.1)}px Fredoka,sans-serif`;g.lineWidth=4;g.strokeStyle='#2b1846';const n=nameOf(s.id);g.strokeText(n,a,b-cs*1.8);g.fillStyle=PAL[s.slot].l;g.fillText(n,a,b-cs*1.8)}
-  }else if(M.ph==='run'&&S.size&&mode!=='net'&&localIds.every(id=>!S.get(id)||!S.get(id).a)){
-    g.font=`700 ${Math.max(14,cs*1.4)}px Fredoka,sans-serif`;g.lineWidth=5;g.strokeStyle='#2b1846';g.strokeText('⏩ avanti veloce',W/2,oy+cs*2);g.fillStyle='#fff';g.fillText('⏩ avanti veloce',W/2,oy+cs*2);
   }else if(M.ph==='end'&&S.size){
     const w=M.win;big(w?(localIds.includes(w)&&mode==='solo'?'Hai vinto il round!':nameOf(w)+' vince!'):'Pareggio!',w?PAL[M.sl.indexOf(w)]?.b||'#fff':'#fff',Math.min(cs*3,W/12));
   }

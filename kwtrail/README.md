@@ -6,7 +6,7 @@ Quattro dolcetti corrono su un vassoio alla menta e lasciano un nastro dietro di
 
 ## Modi
 
-- **Contro i bot.** Tu più tre bot. Quando esci, il resto del round va avanti veloce.
+- **Contro i bot.** Tu più tre bot. Se esci dal round e restano solo i bot, «Riparti» ricomincia la partita.
 - **Due sullo stesso PC.** A sinistra WASD, con Q o Spazio per lo scatto. A destra le frecce, con Invio per lo scatto. I due posti rimasti vanno ai bot.
 - **Sfida in rete.** Fino a 4 persone nella stessa arena, con il link `#arena-<codice>`. La partita parte quando tutti sono pronti, oppure 8 secondi dopo che almeno due lo sono. I posti liberi vanno ai bot, se chi ha creato l'arena li vuole.
 

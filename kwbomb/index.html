@@ -105,7 +105,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <main class="stage">
   <div class="well" id="well">
     <canvas id="cv" aria-label="Labirinto di gioco"></canvas>
-    <button class="skip" id="skip" hidden>Nuova partita</button>
+    <button class="skip" id="skip" hidden>Riparti</button>
     <div class="ov" id="ov"><div class="card" id="card"></div></div>
   </div>
   <aside class="side">
@@ -344,8 +344,7 @@ function update(dt){
   if(paused)return;
   if(director())dTick();
   const now=performance.now(),run=running()&&M.ph!=='end'&&M.ph!=='over'&&M.ph!=='lobby';
-  const ff=mode!=='net'&&localIds.length&&localIds.every(id=>!P.get(id)||!P.get(id).a)&&M.ph==='run'?3:1;
-  const sdt=dt*ff;
+  const sdt=dt;
   if(run){
     for(const p of P.values()){
       if(p.kind==='remote'||!p.a)continue;
@@ -354,7 +353,6 @@ function update(dt){
       if(p.want){p.want=false;placeBomb(p)}
       updatePass(p);pickUp(p);
     }
-    if(ff>1)for(const b of bombs.values())b.t0-=(ff-1)*dt*1000;   // fast-forward the fuses too
     for(const b of[...bombs.values()])if(now>=b.t0+FUSE)explode(b);
     for(const p of P.values())if(p.kind!=='remote'&&p.a&&flameT[cellOf(p)]>now)die(p);
   }
@@ -412,7 +410,6 @@ function draw(t){
   if(P.size&&(M.ph==='count'||M.ph==='run')&&now<runAt+700){const k=Math.ceil((runAt-now)/800);big(k>0?String(k):'Via!',k>0?'#fff':'#ffd84a')}
   else if(M.ph==='end'&&P.size){const w=M.win;big(w?(localIds.includes(w)&&mode==='solo'?'Round tuo!':nameOf(w)+' vince!'):'Pareggio!',w?PAL[M.sl.indexOf(w)]?.b||'#fff':'#fff',Math.min(cs*1.6,W/12))}
   if(P.size&&M.ph==='run'&&now>runAt){const left=Math.max(0,ROUND-(now-runAt)),s=Math.ceil(left/1000);g.font=`700 ${Math.max(13,cs*.5)}px Fredoka,sans-serif`;g.fillStyle=s<=15?'#ff8cc0':'#2b1846';g.fillText(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),W/2,oy+cs*.5)}
-  if(M.ph==='run'&&mode!=='net'&&localIds.length&&localIds.every(id=>!P.get(id)||!P.get(id).a)){g.font=`700 ${Math.max(14,cs*.6)}px Fredoka,sans-serif`;g.lineWidth=5;g.strokeStyle='#2b1846';g.strokeText('⏩ avanti veloce',W/2,oy+cs*1.4);g.fillStyle='#fff';g.fillText('⏩ avanti veloce',W/2,oy+cs*1.4)}
 }
 function drawPlayer(g,p,t){
   const C=PAL[p.slot],x=ox+p.x*cs,y=oy+p.y*cs,r=cs*.4,moving=p.mv>=0&&p.a&&running(),bob=RM?0:moving?Math.abs(Math.sin(t*14))*cs*.06:Math.sin(t*3+p.slot)*cs*.02;
