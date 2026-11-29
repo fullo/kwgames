@@ -11,6 +11,18 @@ Auto di gelatina su un circuito di caramelle, nuovo a ogni gara. La colonna sono
 
 Puoi cambiare vista in qualsiasi momento: con il tasto V o con il pulsante in alto.
 
+## Livelli
+
+Si sceglie nel menu. In rete vale quello di chi ha creato l'arena, che può cambiarlo dalla stanza d'attesa.
+
+| | Facile | Normale | Avanzato |
+|---|---|---|---|
+| Con lo sterzo dritto l'auto si allinea alla strada | pieno | a metà | no |
+| Se finisci lontano dalla pista vieni riportato verso la strada | presto | solo se ti perdi | quasi mai |
+| Velocità sull'erba | 45% | 38% | 32% |
+| Bravura dei bot | 85–92% | 95–100% | 105–109%, più veloci in curva |
+| Bot davanti a te | rallentano parecchio | rallentano poco | non ti aspettano |
+
 ## Modi
 
 - **Contro i bot.** Corri tu con tre bot. Quando sei in testa i bot accelerano un po', se restano indietro rallentano.
