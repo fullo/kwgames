@@ -30,7 +30,7 @@ Il tipo di livello e lo sfondo (spazio, pianeta, città, deserto, ghiacci, fores
 ## Punti, vite e potenziamenti
 
 - Si parte con 3 vite. Se ne guadagna una ogni 10.000 punti, e a volte una cade dai nemici; i boss ne lasciano sempre una. Massimo 9.
-- Più si va avanti, meno vale ogni nemico: il moltiplicatore è 1 / (1 + 0,1 × (livello − 1)), arrotondato a 0,05, con minimo 0,2 (livello 1 ×1, livello 11 ×0,5).
+- Più si va avanti, meno vale ogni nemico: il moltiplicatore è 1 / (1 + (livello − 1) / 30), arrotondato a 0,05, con minimo 0,4 (livello 1 ×1, livello 11 ×0,75, dal livello 46 circa ×0,4).
 - Potenziamenti nelle bolle: colpo doppio, triplo e a ventaglio; cadenza (3 livelli); motori (2); amici che sparano con te (2); colpi perforanti; scudo (assorbe un colpo); pioggia di stelle (cancella i colpi nemici e danneggia tutti). Preso un potenziamento già al massimo, valgono 500 punti.
 - Se ti colpiscono perdi l'ultimo potenziamento preso. A fine partita si azzerano tutti.
 

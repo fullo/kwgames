@@ -403,7 +403,7 @@ function genLevel(L){
   G.kinds[L] = kind;
   const prevB = G.biomes[L-1]; let biome; do { biome = BIOME_KEYS[Math.floor(r()*BIOME_KEYS.length)]; } while (biome === prevB);
   G.biomes[L] = biome;
-  const lv = { L, d, kind, biome, seed:Math.floor(r()*1e9), mult:Math.max(.2, Math.round(20/(1 + .1*d))/20), t:0 };
+  const lv = { L, d, kind, biome, seed:Math.floor(r()*1e9), mult:Math.max(.4, Math.round(20/(1 + d/30))/20), t:0 };
   if (kind === 'boss'){ const n = L/10 - 1; lv.design = n % 5; lv.cycle = Math.floor(n/5); }
   return lv;
 }
