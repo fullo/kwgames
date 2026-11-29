@@ -1,6 +1,6 @@
 # KWSky
 
-Un mochi con lo zaino a razzo vola su una pianura a scacchi di caramelle che corre verso l'orizzonte. Scoppia con le bolle meduse di gelatina, dischi di biscotto e caramelle, schiva stelline e lecca-lecca. Le tappe non finiscono mai: ogni tappa ha i suoi colori e i suoi nemici, e ogni quattro tappe arriva il Serpentone di macaron. Fa parte di [kwGames](https://fullo.github.io/kwgames/).
+Un mochi con lo zaino a razzo, visto da dietro, vola su una pianura a scacchi di caramelle che corre verso l'orizzonte. Scoppia con le bolle meduse di gelatina, dischi di biscotto e caramelle, schiva stelline e lecca-lecca. Le tappe non finiscono mai: ogni tappa ha i suoi colori e i suoi nemici, e ogni quattro tappe arriva il Serpentone di macaron. Fa parte di [kwGames](https://fullo.github.io/kwgames/).
 
 **Gioca:** https://fullo.github.io/kwgames/kwsky/
 

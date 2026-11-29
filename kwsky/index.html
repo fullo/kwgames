@@ -585,16 +585,36 @@ function dMac(g,p,r,e,t){
   if(head&&r>5)face(g,p.x,p.y-r*.32,r*.5,e.sh?1:0);
   else if(r>6&&e.hp<e.mhp){g.fillStyle='rgba(43,24,70,.5)';g.beginPath();g.arc(p.x-r*.3,p.y-r*.3,r*.08,0,7);g.arc(p.x+r*.3,p.y-r*.3,r*.08,0,7);g.fill()}
 }
+// the mochi seen from behind: it looks where it flies, into the screen
 function dMochi(g,x,y,r,C,tilt,t,mood,firing){
   g.save();g.translate(x,y);g.rotate(tilt);
-  for(const s of[-1,1]){const tx=s*r*.95;
-    const fl=r*(.5+.22*Math.sin(t*40+s*2));g.fillStyle='#ffd84a';g.beginPath();g.moveTo(tx-r*.17,r*.38);g.quadraticCurveTo(tx,r*.38+fl*2,tx+r*.17,r*.38);g.fill();
-    g.fillStyle='#ff8cc0';g.beginPath();g.moveTo(tx-r*.09,r*.38);g.quadraticCurveTo(tx,r*.38+fl*1.1,tx+r*.09,r*.38);g.fill();
-    g.fillStyle='#e8d8ff';rr(g,tx-r*.22,-r*.4,r*.44,r*.82,r*.2);g.fill();g.strokeStyle='#2b1846';g.lineWidth=Math.max(1,r*.08);g.stroke()}
-  g.fillStyle=C.b;g.beginPath();g.ellipse(0,0,r,r*.9,0,0,7);g.fill();g.strokeStyle='#2b1846';g.lineWidth=Math.max(1.2,r*.09);g.stroke();
-  g.fillStyle=C.l;g.beginPath();g.ellipse(0,r*.42,r*.55,r*.3,0,0,7);g.fill();
-  face(g,0,-r*.02,r*.6,mood,clamp(tilt*-3,-1,1));
-  if(firing){g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(0,-r*1.02,r*.14,0,7);g.fill()}
+  const ol='#2b1846',lw=Math.max(1.2,r*.09),sway=Math.sin(t*9),lean=clamp(tilt*2.5,-1,1),D=C.d||C.b;
+  // little hands at the sides
+  for(const s_ of[-1,1]){g.fillStyle=C.b;g.beginPath();g.ellipse(s_*r*.97,r*.22-s_*lean*r*.06,r*.2,r*.16,s_*.4,0,7);g.fill();g.strokeStyle=ol;g.lineWidth=lw*.8;g.stroke()}
+  // body
+  const gr=g.createRadialGradient(-r*.3,-r*.45,r*.1,0,0,r*1.1);gr.addColorStop(0,C.l||'#fff');gr.addColorStop(.55,C.b);gr.addColorStop(1,D);
+  g.fillStyle=gr;g.beginPath();g.ellipse(0,0,r,r*.92,0,0,7);g.fill();
+  // cheeks peeking out at the sides, so you can tell it looks away
+  g.save();g.beginPath();g.ellipse(0,0,r,r*.92,0,0,7);g.clip();g.fillStyle='rgba(255,120,180,.7)';
+  for(const s_ of[-1,1]){g.beginPath();g.ellipse(s_*r*.97-lean*r*.12,-r*.02,r*.13,r*.1,0,0,7);g.fill()}g.restore();
+  g.strokeStyle=ol;g.lineWidth=lw;g.beginPath();g.ellipse(0,0,r,r*.92,0,0,7);g.stroke();
+  // a leaf on top of the head
+  g.save();g.translate(r*.02,-r*.88);g.rotate(-.45+sway*.08);g.fillStyle='#4fcf9a';g.beginPath();g.ellipse(r*.2,0,r*.24,r*.11,0,0,7);g.fill();g.strokeStyle=ol;g.lineWidth=lw*.7;g.stroke();
+  g.strokeStyle='#36a878';g.lineWidth=lw*.5;g.beginPath();g.moveTo(r*.02,0);g.lineTo(r*.36,0);g.stroke();g.restore();
+  // backpack straps over the shoulders, then the small candy jetpack low on the back
+  const jx=-lean*r*.06;
+  g.strokeStyle=D;g.lineWidth=lw*1.6;g.lineCap='round';for(const s_ of[-1,1]){g.beginPath();g.moveTo(jx+s_*r*.3,r*.15);g.quadraticCurveTo(s_*r*.5,-r*.45,s_*r*.82,-r*.42);g.stroke()}
+  rr(g,jx-r*.46,r*.08,r*.92,r*.66,r*.22);g.fillStyle='#e8d8ff';g.fill();g.strokeStyle=ol;g.lineWidth=lw*.8;g.stroke();
+  g.fillStyle='#fff6fb';rr(g,jx-r*.36,r*.15,r*.24,r*.1,r*.05);g.fill();
+  g.fillStyle=C.b;heart(g,jx,r*.42,r*.16);
+  for(const s_ of[-1,1]){g.fillStyle='#6b4aa3';rr(g,jx+s_*r*.24-r*.12,r*.7,r*.24,r*.16,r*.06);g.fill()}
+  // flames under the backpack, coming towards us
+  for(const s_ of[-1,1]){const tx=-lean*r*.06+s_*r*.24,fl=r*(.38+.18*Math.sin(t*40+s_*2)),y0=r*.84;
+    g.fillStyle='#ffd84a';g.beginPath();g.moveTo(tx-r*.13,y0);g.quadraticCurveTo(tx,y0+fl*1.9,tx+r*.13,y0);g.fill();
+    g.fillStyle='#ff8cc0';g.beginPath();g.moveTo(tx-r*.07,y0);g.quadraticCurveTo(tx,y0+fl*1.05,tx+r*.07,y0);g.fill()}
+  if(mood===1){g.fillStyle='rgba(255,246,251,.9)';g.beginPath();g.arc(-r*.72,-r*.5,r*.09,0,7);g.fill()}
+  // the bubble about to leave, just above the head
+  if(firing){g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(0,-r*1.12,r*.16,0,7);g.fill();g.strokeStyle=C.b;g.lineWidth=lw*.6;g.stroke()}
   g.restore();
 }
 function drawWorld(g,c,t){
@@ -658,7 +678,7 @@ function hud(g,t){
   if(S.bt>0&&S.bn){g.globalAlpha=clamp(S.bt*1.5,0,1);bigText(g,S.bn,W/2,H*.27,Math.min(W/(S.bn.length*.55+2),42),'#fff6fb');g.globalAlpha=1}
 }
 /* ---------- game ---------- */
-const GAME={dbg:{get S(){return S},get me(){return me},get view(){return view},auto:false,god:false,quiet:false,hits:0,why:{},scr(x,y){const p=CAM&&prj(CAM,x,y,0);return p?[p.x,p.y]:[0,0]},hurt(id){const m=me[id];if(m){m.inv=0;hurt(id,m)}},stage(n){S.st=n-1;S.en=[];S.pe=[];S.boss=null;nextStage()},prof:{n:0,u:0,d:0,mx:0},planStage,pack,obDist,
+const GAME={dbg:{dMochi,get S(){return S},get me(){return me},get view(){return view},auto:false,god:false,quiet:false,hits:0,why:{},scr(x,y){const p=CAM&&prj(CAM,x,y,0);return p?[p.x,p.y]:[0,0]},hurt(id){const m=me[id];if(m){m.inv=0;hurt(id,m)}},stage(n){S.st=n-1;S.en=[];S.pe=[];S.boss=null;nextStage()},prof:{n:0,u:0,d:0,mx:0},planStage,pack,obDist,
     sim(seed,secs,god){// runs the world fast with the auto-pilot flying the mochi of this browser
       const ids=M.sl.filter(id=>localIds.includes(id));S=newS(seed);ids.forEach(id=>{S.pl[id]={hp:HEARTS,po:0,lq:0};me[id]=newMe(M.sl.indexOf(id))});nextStage();
       const D=GAME.dbg;D.auto=true;D.god=!!god;D.hits=0;D.why={};D.quiet=true;let err=null,n=0,mxPe=0,mxEn=0,mxSz=0,hitSt=[];const t0=performance.now();
