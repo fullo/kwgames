@@ -20,6 +20,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWNova | [`kwnova/`](kwnova/) | Sparatutto spaziale con ondate, asteroidi, corridoi verticali e un boss ogni dieci livelli, anche in squadra |
 | KWHockey | [`kwhockey/`](kwhockey/) | Air hockey, anche in due sullo stesso telefono |
 | KWBomb | [`kwbomb/`](kwbomb/) | Bombette in un labirinto, alla Bomberman, da 2 a 4 giocatori |
+| KWPang | [`kwpang/`](kwpang/) | Bolle che si dividono e un nastro-arpione, alla Pang!, da soli o in due insieme |
 
 ## Link a una partita
 
