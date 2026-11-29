@@ -1302,7 +1302,19 @@ function publish(force){
   const me = ships.find(s => s.id === myId);
   const p = { g:'kwnova', v:1, id:myId, n:myName, j:joinTs, rdy:myRdy, hue, s:me && G && G.mode === 'net' ? [r1(me.x), r1(me.y), Math.round(me.a*100), me.fire ? 1 : 0, Math.round(me.thrust*10)] : null,
     w:G && G.mode === 'net' && G.host && state !== 'lobby' ? worldState() : null };
-  const s = JSON.stringify(p);
+  let s = JSON.stringify(p);
+  // the Claude room keeps each presence within 4 KiB: drop the least useful bits of the world until it fits
+  if (netKind === 'claude' && p.w){
+    const w = p.w, size = () => new TextEncoder().encode(s = JSON.stringify(p)).length, CAP = 3900;
+    if (size() > CAP) w.eb.sort((a, b) => b[1] - a[1]);
+    for (let i = 0; i < 12 && size() > CAP; i++){
+      if (w.eb.length > 12) w.eb.length = Math.floor(w.eb.length*.7);
+      else if (w.ev.length > 6) w.ev = w.ev.slice(-6);
+      else if (w.rk.length > 8) w.rk.length = Math.floor(w.rk.length*.75);
+      else if (w.en.length > 10) w.en.length = Math.floor(w.en.length*.75);
+      else w.eb.length = Math.max(0, w.eb.length - 4);
+    }
+  }
   if (force || s !== lastPub){ lastPub = s; pubT = now; arena.presence(p).catch(() => {}); }
 }
 // the host: start when at least two are ready (everyone, or 8 seconds after the second)
