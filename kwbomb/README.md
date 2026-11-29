@@ -22,7 +22,7 @@ Bombette alla fragola in un labirinto di biscotti, alla Bomberman. Si aprono str
 
 ## Comandi
 
-- **Tastiera:** frecce o WASD per muoversi, Spazio per la bomba, P per la pausa.
+- **Tastiera:** frecce o WASD per muoversi, Spazio per la bomba, P per la pausa, M per la musica.
 - **Telefono:** croce a sinistra e bottone 💣 a destra.
 
 ## Rete

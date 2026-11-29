@@ -17,7 +17,7 @@ server di gioco.
 - Da soli, dal livello 3 arrivano le **nuvole** grigie: ogni scoppio ne respinge qualcuna, e spariscono se scoppi
   qualcosa accanto a loro. Perde chi riempie la colonna segnata con la ✕.
 
-Comandi: ← → muovi, ↑ o X ruota, Z ruota indietro, ↓ giù, Spazio fa cadere, P pausa.
+Comandi: ← → muovi, ↑ o X ruota, Z ruota indietro, ↓ giù, Spazio fa cadere, P pausa, M accende o spegne la musica.
 Sul telefono ci sono i tasti a schermo, oppure si tocca il campo per ruotare e si trascina per muovere.
 
 ## Modalità

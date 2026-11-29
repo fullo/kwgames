@@ -33,6 +33,10 @@ In due sullo stesso PC, chi sta a destra prende il personaggio successivo a quel
   - ⏱️: bolle ferme per 4 secondi;
   - 💥: tutte le bolle si spezzano in pezzetti.
 
+## Musica
+
+Un piccolo motivo elettronico accompagna la partita. Si accende e si spegne con M o con il pulsante «Musica» in alto, e la scelta resta salvata nel browser.
+
 ## Rete
 
 C'è solo la presence: si usano le stanze Claude quando il gioco gira come artifact, e lo user state di Trystero su GitHub Pages.

@@ -12,7 +12,7 @@ Quattro dolcetti corrono su un vassoio alla menta e lasciano un nastro dietro di
 
 ## Comandi
 
-- **Tastiera:** frecce o WASD per la direzione, Spazio per lo scatto, P per la pausa.
+- **Tastiera:** frecce o WASD per la direzione, Spazio per lo scatto, P per la pausa, M per la musica.
 - **Telefono:** scorri sul campo per scegliere la direzione, oppure usa ◀ ▶ per girare e ⚡ per lo scatto.
 
 ## Rete

@@ -97,9 +97,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <body>
 <header class="top">
   <h1 class="logo"><a href="../" title="Tutti i giochi kwGames">KW<span>Pop</span></a></h1>
-  <span class="keys">← → muovi · ↑ X ruota · Z ruota indietro · ↓ giù · spazio cade · P pausa</span>
+  <span class="keys">← → muovi · ↑ X ruota · Z ruota indietro · ↓ giù · spazio cade · P pausa · M musica</span>
   <div class="acts">
     <button class="tg" id="inst" hidden>Installa app</button>
+    <button class="tg" id="mus" aria-pressed="true">Musica sì</button>
     <button class="tg" id="mute" aria-pressed="false">Audio sì</button>
     <button class="tg" id="pz">Pausa</button>
     <button class="tg nb" id="menu">Menu</button>
@@ -432,7 +433,7 @@ function draw(t){
 const hc={};
 function hud(){const b=B[0];if(!b)return;const v={sc:b.score,bs:Math.max(best,mode==='solo'?b.score:0),lv:b.level,mc:b.maxChain};for(const k in v)if(hc[k]!==v[k]){hc[k]=v[k];$(k).textContent=v[k].toLocaleString('it-IT')}}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);hud();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);hud();music.tick(anyLive()&&!paused);requestAnimationFrame(frame)}
 function fit(){dpr=Math.min(2,devicePixelRatio||1);W=well.clientWidth;H=well.clientHeight;cv.width=W*dpr|0;cv.height=H*dpr|0}
 const ro=new ResizeObserver(fit);ro.observe(well);
 
@@ -658,6 +659,7 @@ function keyAct(e){
 }
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input'))return;
+  if(e.code==='KeyM'&&!e.repeat){e.preventDefault();toggleMusic();return}
   const m=keyAct(e);if(!m)return;
   const onBtn=e.target.closest&&e.target.closest('button,summary');
   if(onBtn&&!anyLive()&&(e.key===' '||e.key==='Enter'))return;
@@ -691,10 +693,44 @@ on('menu',()=>{if(mode==='net'){showOv('lobby');return}paused=false;B.forEach(b=
 on('pz',togglePause);
 function setMute(){const b=$('mute');b.textContent=muted?'Audio no':'Audio sì';b.setAttribute('aria-pressed',String(muted))}
 on('mute',()=>{muted=!muted;store.set('kwpop-mute',muted);setMute();if(!muted)audioInit()});
+on('mus',toggleMusic);
 
 /* ---------- audio ---------- */
 let ac=null;
 function audioInit(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+/* ---------- music: a small looping tune, one per game; M or the «Musica» button turns it on and off ---------- */
+let musicOn=store.get('kwpop-music',true)!==false;
+const music=(()=>{
+  const S={"bpm":124,"root":60,"sc":[0,2,4,5,7,9,11],"prog":[0,5,3,4],"vol":0.13,"swing":false,"kick":"x...x...x...x...","snare":"....x.......x...","hat":"..x...x...x...x.","bass":"0...0.4.0...0.42","bw":"triangle","arp":"0.2.4.2.7.4.2.4.","aw":"square","lead":"4.4.5.4.2...0...2.2.4.2.0.......","lw":"triangle"};
+  let bus=null,noise=null,nextT=0,step=0,on=false;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function ensure(){if(bus)return;bus=ac.createGain();bus.gain.value=S.vol;bus.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  function voice(type,f,t,d,v,cut){const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);fl.type='lowpass';fl.frequency.setValueAtTime(cut,t);fl.frequency.exponentialRampToValueAtTime(Math.max(200,cut*.35),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(bus);o.start(t);o.stop(t+d+.05)}
+  function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(bus);o.start(t);o.stop(t+.25)}
+  function hit(t,f,d,v){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;fl.type=f>3000?'highpass':'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(bus);s.start(t);s.stop(t+d+.02)}
+  function play(i,t){
+    const s=i%16,bar=Math.floor(i/16),ch=S.prog[bar%S.prog.length],L=S.sc.length;
+    const deg=k=>{const n=ch+k,o=Math.floor(n/L);return S.root+S.sc[((n%L)+L)%L]+12*o};
+    const at=(p,j)=>{const c=p[j%p.length];return c==='.'?-1:parseInt(c,16)};
+    if(S.kick[s]==='x')kick(t);
+    if(S.snare[s]==='x')hit(t,1700,.15,.24);
+    if(S.hat[s]==='x')hit(t,8500,S.hatLen||.04,.1);
+    let b=at(S.bass,s);if(b>=0)voice(S.bw,hz(deg(b)-24),t,S.bl||.2,.17,900);
+    if(bar%8>=2){const a=at(S.arp,s);if(a>=0)voice(S.aw,hz(deg(a)),t,.12,.045,2600)}
+    if(bar%8>=4){const l=at(S.lead,(bar%2)*16+s);if(l>=0)voice(S.lw,hz(deg(l)+12),t,.26,.05,3200)}
+    if(s===0)for(const k of[0,2,4])voice('triangle',hz(deg(k)-12),t,60/S.bpm*3.6,.022,1400);
+  }
+  return{tick(want){
+    if(!want||!musicOn||muted||!ac||document.hidden){on=false;return}
+    if(!on){on=true;ensure();nextT=ac.currentTime+.06;step=0}
+    const sp=60/S.bpm/4;if(nextT<ac.currentTime-.3)nextT=ac.currentTime+.05;
+    while(nextT<ac.currentTime+.15){play(step,nextT+(S.swing&&step%2?sp*.14:0));nextT+=sp;step++}
+  }};
+})();
+const musNarrow=matchMedia('(max-width:720px)');
+function setMus(){const b=$('mus');if(!b)return;b.textContent=musNarrow.matches?(musicOn?'🎵':'🔇'):musicOn?'Musica sì':'Musica no';b.setAttribute('aria-label',musicOn?'Musica sì':'Musica no');b.setAttribute('aria-pressed',String(musicOn))}
+musNarrow.addEventListener('change',setMus);
+function toggleMusic(){musicOn=!musicOn;store.set('kwpop-music',musicOn);setMus();audioInit()}
 function tone(f,d,type,v,when=0,slide=0){
   if(!ac||muted)return;
   try{const t=ac.currentTime+when,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
@@ -732,7 +768,7 @@ function icon(){
 /* ---------- start ---------- */
 const demo=newBoard(7),blankMe=newBoard(1),blankOpp=newBoard(1);blankOpp.remote=true;blankOpp.name='Avversario';
 {const h=[3,5,2,4,6,3];for(let x=0;x<COLS;x++)for(let k=0;k<h[x];k++){const y=ROWS-1-k;demo.grid[y][x]={c:(x*2+k*3+(k>2?1:0))%5,vy:y,v:0,sq:0,seed:Math.random()*4}}demo.next=[{k:'duo',c:[0,3]},{k:'trio',c:[1,2,4]}]}
-setMute();fit();setPz();
+setMus();setMute();fit();setPz();
 if(hashCode())enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 }

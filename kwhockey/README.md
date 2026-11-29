@@ -10,6 +10,10 @@ Air hockey su un tavolo alla menta, con due palette daifuku e un dischetto al li
 - **Due sullo stesso telefono.** Il telefono sta sul tavolo e ognuno gioca nella propria metà con un dito. Il multitocco è supportato. Da tastiera, WASD muove la paletta di sotto e le frecce quella di sopra.
 - **Sfida in rete.** Due giocatori per arena, con il link `#arena-<codice>`. Ognuno vede la propria porta in basso. Chi arriva per terzo guarda la partita.
 
+## Musica
+
+Un piccolo motivo elettronico accompagna la partita. Si accende e si spegne con M o con il pulsante «Musica» in alto, e la scelta resta salvata nel browser.
+
 ## Rete
 
 C'è solo la presence: si usano le stanze Claude come artifact, oppure lo user state di Trystero su GitHub Pages. Ogni giocatore pubblica circa 20 volte al secondo:

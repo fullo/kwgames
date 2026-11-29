@@ -95,8 +95,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <body>
 <header class="top">
   <h1 class="logo"><a href="../" title="Tutti i giochi kwGames">KW<span>Bomb</span></a></h1>
-  <span class="keys">frecce o WASD muovi · spazio bomba · P pausa</span>
+  <span class="keys">frecce o WASD muovi · spazio bomba · P pausa · M musica</span>
   <div class="acts">
+    <button class="tg" id="mus" aria-pressed="true">Musica sì</button>
     <button class="tg" id="mute" aria-pressed="false">Audio sì</button>
     <button class="tg" id="pz">Pausa</button>
     <button class="tg nb" id="menu">Menu</button>
@@ -359,7 +360,7 @@ function update(dt){
   for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=9*dt;q.life-=dt*1.3;if(q.life<=0)fx.splice(i,1)}
   if(mode==='net')publish();
 }
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);board();skipBtn();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);board();skipBtn();music.tick(mode!=='idle'&&['count','run','end'].includes(M.ph)&&!paused);requestAnimationFrame(frame)}
 function skipBtn(){const show=(mode==='solo'||mode==='local')&&!paused&&(M.ph==='run'||M.ph==='end')&&localIds.length>0&&localIds.every(id=>!P.get(id)||!P.get(id).a)&&$('ov').hidden,b=$('skip');if(b.hidden===show)b.hidden=!show}
 
 /* ---------- drawing ---------- */
@@ -662,6 +663,7 @@ const K1={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,Ke
 const KL={KeyW:[0,0],KeyD:[0,1],KeyS:[0,2],KeyA:[0,3],ArrowUp:[1,0],ArrowRight:[1,1],ArrowDown:[1,2],ArrowLeft:[1,3]};
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input'))return;
+  if(e.code==='KeyM'&&!e.repeat){e.preventDefault();toggleMusic();return}
   if(!$('ov').hidden){if(e.key==='Enter'&&ovKind==='title'){e.preventDefault();audioInit();startSolo()}else if(e.key==='Enter'&&ovKind==='pause'){e.preventDefault();togglePause()}return}
   audioInit();
   if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();togglePause();return}
@@ -690,10 +692,44 @@ on('menu',()=>{if(mode==='net'){showOv('lobby');return}toTitle()});
 on('pz',togglePause);
 function setMute(){const b=$('mute');b.textContent=muted?'Audio no':'Audio sì';b.setAttribute('aria-pressed',String(muted))}
 on('mute',()=>{muted=!muted;store.set('kwbomb-mute',muted);setMute();if(!muted)audioInit()});
+on('mus',toggleMusic);
 
 /* ---------- audio ---------- */
 let ac=null,lastBoom=0;
 function audioInit(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+/* ---------- music: a small looping tune, one per game; M or the «Musica» button turns it on and off ---------- */
+let musicOn=store.get('kwbomb-music',true)!==false;
+const music=(()=>{
+  const S={"bpm":140,"root":65,"sc":[0,2,4,7,9],"prog":[0,0,3,4],"vol":0.12,"swing":false,"kick":"x.......x.......","snare":"....x..x....x.x.","hat":"x.x.x.x.x.x.x.x.","bass":"0...2...0...2...","bw":"triangle","arp":"0.1.2.1.3.2.1.2.","aw":"square","lead":"2.2.3.2.1...0...2.3.4.3.2.1.0...","lw":"square"};
+  let bus=null,noise=null,nextT=0,step=0,on=false;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function ensure(){if(bus)return;bus=ac.createGain();bus.gain.value=S.vol;bus.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  function voice(type,f,t,d,v,cut){const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);fl.type='lowpass';fl.frequency.setValueAtTime(cut,t);fl.frequency.exponentialRampToValueAtTime(Math.max(200,cut*.35),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(bus);o.start(t);o.stop(t+d+.05)}
+  function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(bus);o.start(t);o.stop(t+.25)}
+  function hit(t,f,d,v){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;fl.type=f>3000?'highpass':'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(bus);s.start(t);s.stop(t+d+.02)}
+  function play(i,t){
+    const s=i%16,bar=Math.floor(i/16),ch=S.prog[bar%S.prog.length],L=S.sc.length;
+    const deg=k=>{const n=ch+k,o=Math.floor(n/L);return S.root+S.sc[((n%L)+L)%L]+12*o};
+    const at=(p,j)=>{const c=p[j%p.length];return c==='.'?-1:parseInt(c,16)};
+    if(S.kick[s]==='x')kick(t);
+    if(S.snare[s]==='x')hit(t,1700,.15,.24);
+    if(S.hat[s]==='x')hit(t,8500,S.hatLen||.04,.1);
+    let b=at(S.bass,s);if(b>=0)voice(S.bw,hz(deg(b)-24),t,S.bl||.2,.17,900);
+    if(bar%8>=2){const a=at(S.arp,s);if(a>=0)voice(S.aw,hz(deg(a)),t,.12,.045,2600)}
+    if(bar%8>=4){const l=at(S.lead,(bar%2)*16+s);if(l>=0)voice(S.lw,hz(deg(l)+12),t,.26,.05,3200)}
+    if(s===0)for(const k of[0,2,4])voice('triangle',hz(deg(k)-12),t,60/S.bpm*3.6,.022,1400);
+  }
+  return{tick(want){
+    if(!want||!musicOn||muted||!ac||document.hidden){on=false;return}
+    if(!on){on=true;ensure();nextT=ac.currentTime+.06;step=0}
+    const sp=60/S.bpm/4;if(nextT<ac.currentTime-.3)nextT=ac.currentTime+.05;
+    while(nextT<ac.currentTime+.15){play(step,nextT+(S.swing&&step%2?sp*.14:0));nextT+=sp;step++}
+  }};
+})();
+const musNarrow=matchMedia('(max-width:720px)');
+function setMus(){const b=$('mus');if(!b)return;b.textContent=musNarrow.matches?(musicOn?'🎵':'🔇'):musicOn?'Musica sì':'Musica no';b.setAttribute('aria-label',musicOn?'Musica sì':'Musica no');b.setAttribute('aria-pressed',String(musicOn))}
+musNarrow.addEventListener('change',setMus);
+function toggleMusic(){musicOn=!musicOn;store.set('kwbomb-music',musicOn);setMus();audioInit()}
 function tone(f,d,type,v,when=0,slide=0){
   if(!ac||muted)return;
   try{const t=ac.currentTime+when,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
@@ -711,7 +747,7 @@ function sfx(k){
 }
 
 /* ---------- start ---------- */
-setMute();fit();setPz();
+setMus();setMute();fit();setPz();
 if(hashCode())enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 window.__kb={get M(){return M},P,bombs,grid,get mode(){return mode},myId,players,isHost};
