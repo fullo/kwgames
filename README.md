@@ -18,8 +18,8 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWPop | [`kwpop/`](kwpop/) | Puzzle con i mochi, a metà tra Puyo Puyo e Columns |
 | KWTrail | [`kwtrail/`](kwtrail/) | Nastri alla Tron, fino a 4 giocatori |
 | KWNova | [`kwnova/`](kwnova/) | Sparatutto spaziale con ondate, asteroidi, corridoi verticali e un boss ogni dieci livelli, anche in squadra |
-| KWHockey | in arrivo | Air hockey, anche in due sullo stesso telefono |
-| KWBomb | in arrivo | Bombette in un labirinto, alla Bomberman, da 2 a 4 giocatori |
+| KWHockey | [`kwhockey/`](kwhockey/) | Air hockey, anche in due sullo stesso telefono |
+| KWBomb | [`kwbomb/`](kwbomb/) | Bombette in un labirinto, alla Bomberman, da 2 a 4 giocatori |
 
 ## Link a una partita
 
