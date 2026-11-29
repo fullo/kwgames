@@ -4,7 +4,7 @@ Giochini kawaii per il browser, uno per cartella, ognuno in un solo file HTML.
 
 Ogni gioco si può giocare in tre modi:
 
-- da soli, contro i bot o per il record (KWPop non ha bot: si gioca per il punteggio);
+- da soli, contro i bot o per il record (KWPop e KWNova non hanno bot: si gioca per il punteggio);
 - in due sullo stesso schermo;
 - in rete con un codice arena.
 
@@ -17,6 +17,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWFlag | [`kwflag/`](kwflag/) | Carri armati in stile BZFlag: cattura la bandiera, rampe, bandierine magiche, vista 2D e 2.5D, editor delle arene |
 | KWPop | [`kwpop/`](kwpop/) | Puzzle con i mochi, a metà tra Puyo Puyo e Columns |
 | KWTrail | [`kwtrail/`](kwtrail/) | Nastri alla Tron, fino a 4 giocatori |
+| KWNova | [`kwnova/`](kwnova/) | Sparatutto spaziale con ondate, asteroidi, corridoi verticali e un boss ogni dieci livelli (per ora solo da soli) |
 | KWHockey | in arrivo | Air hockey, anche in due sullo stesso telefono |
 | KWBomb | in arrivo | Bombette in un labirinto, alla Bomberman, da 2 a 4 giocatori |
 
