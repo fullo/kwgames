@@ -38,6 +38,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,syst
 .sb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .sb b{color:var(--star);font-variant-numeric:tabular-nums;letter-spacing:.05em}
 .sb li.out span{opacity:.5;text-decoration:line-through}
+.skip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:6px 24px;border-radius:999px;border:0;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 4px 0 #d1609a,0 0 0 4px rgba(43,24,70,.35)}
+.skip:active{transform:translate(-50%,2px);box-shadow:0 2px 0 #d1609a}
+.skip[hidden]{display:none}
 .rdl{font-size:14px;color:var(--lilac);margin:0}
 .help{font-size:14px;color:#efe6ff;overflow:auto}
 .help summary{font-weight:600;cursor:pointer;min-height:36px;padding:6px 0}
@@ -100,6 +103,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <main class="stage">
   <div class="well" id="well">
     <canvas id="cv" aria-label="Campo di gioco"></canvas>
+    <button class="skip" id="skip" hidden>Nuova partita</button>
     <div class="ov" id="ov"><div class="card" id="card"></div></div>
   </div>
   <aside class="side">
@@ -110,6 +114,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
       <ul>
         <li>Ogni dolcetto lascia un <b>nastro</b> dietro di sé. Chi tocca un nastro o il bordo è fuori dal round.</li>
         <li>L'ultimo ancora in pista vince il round. Chi arriva a <b>5 round</b> vince la partita.</li>
+        <li>Se esci e restano solo i bot il round va avanti veloce, oppure premi <b>Nuova partita</b>.</li>
         <li>Lo <b>scatto</b> (spazio) ti fa correre per un attimo; poi si ricarica.</li>
         <li>Sul telefono: <b>scorri</b> sul campo per scegliere la direzione, oppure usa ◀ ▶ per girare e ⚡ per lo scatto.</li>
         <li>Due sullo stesso PC: <b>sinistra</b> WASD e Q per lo scatto; <b>destra</b> frecce e Invio.</li>
@@ -259,7 +264,9 @@ function update(dt){
   for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt*1.1;if(q.life<=0)fx.splice(i,1)}
   if(mode==='net')publish();
 }
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);board();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);board();skipBtn();requestAnimationFrame(frame)}
+/* out of the round with only bots left: offer a fresh match instead of waiting */
+function skipBtn(){const show=(mode==='solo'||mode==='local')&&!paused&&(M.ph==='run'||M.ph==='end')&&localIds.length>0&&localIds.every(id=>!S.get(id)||!S.get(id).a)&&$('ov').hidden,b=$('skip');if(b.hidden===show)b.hidden=!show}
 
 /* ---------- drawing ---------- */
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -576,6 +583,7 @@ cv.addEventListener('pointerup',()=>{tp=null});cv.addEventListener('pointercance
 addEventListener('blur',()=>{if(mode==='solo'||mode==='local'){if(!paused&&M.ph!=='over'&&S.size)togglePause()}});
 on('menu',()=>{if(mode==='net'){showOv('lobby');return}toTitle()});
 on('pz',togglePause);
+on('skip',()=>{mode==='local'?startLocal():startSolo()});
 function setMute(){const b=$('mute');b.textContent=muted?'Audio no':'Audio sì';b.setAttribute('aria-pressed',String(muted))}
 on('mute',()=>{muted=!muted;store.set('kwtrail-mute',muted);setMute();if(!muted)audioInit()});
 
