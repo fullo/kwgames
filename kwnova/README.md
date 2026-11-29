@@ -4,11 +4,17 @@ Una navicella tenera contro ondate di nemici in formazione, asteroidi caramella 
 
 **Gioca:** https://fullo.github.io/kwgames/kwnova/
 
-Per ora si gioca solo da soli, per il record (salvato nel browser).
+Si gioca in tre modi, sempre in squadra contro i livelli (non ci sono bot):
+
+- **da soli**, per il record (salvato nel browser);
+- **in due sullo stesso PC**: chi sta a sinistra usa WASD e Spazio, chi sta a destra le frecce e Invio;
+- **in rete**, fino a 4 persone: chi apre «In rete» riceve un codice arena e un link da mandare agli altri; si parte quando almeno due sono pronti.
+
+In squadra le vite sono in comune. Chi viene colpito quando non ne restano più resta fuori fino alla fine della partita; la partita finisce quando sono fuori tutti. I potenziamenti sono di ciascuna navicella.
 
 ## Comandi
 
-- **Tastiera:** frecce o WASD per muoversi, Spazio per sparare, P o Esc per la pausa, M per la musica. Negli asteroidi ←/→ ruotano la navicella e ↑ spinge.
+- **Tastiera (da soli):** frecce o WASD per muoversi, Spazio per sparare, P o Esc per la pausa, M per la musica. Negli asteroidi ←/→ ruotano la navicella e ↑ spinge.
 - **Telefono:** stick a sinistra e bottone Spara a destra, oppure il fuoco automatico (attivo di default sui telefoni).
 - **Controller:** levetta o croce per muoversi, A o grilletto destro per sparare, Start per la pausa.
 
@@ -27,3 +33,7 @@ Il tipo di livello e lo sfondo (spazio, pianeta, città, deserto, ghiacci, fores
 - Più si va avanti, meno vale ogni nemico: il moltiplicatore è 1 / (1 + 0,1 × (livello − 1)), arrotondato a 0,05, con minimo 0,2 (livello 1 ×1, livello 11 ×0,5).
 - Potenziamenti nelle bolle: colpo doppio, triplo e a ventaglio; cadenza (3 livelli); motori (2); amici che sparano con te (2); colpi perforanti; scudo (assorbe un colpo); pioggia di stelle (cancella i colpi nemici e danneggia tutti). Preso un potenziamento già al massimo, valgono 500 punti.
 - Se ti colpiscono perdi l'ultimo potenziamento preso. A fine partita si azzerano tutti.
+
+## Rete
+
+Nell'artifact di Claude la partita usa la stanza di Claude; sul sito usa `../trystero.js` (relay Nostr pubblici e WebRTC), come gli altri kwGames. Il primo che entra nell'arena ospita la partita: il suo browser fa girare livelli, nemici e punti, gli altri mandano solo la posizione della propria navicella e se stanno sparando. Se chi ospita esce, la partita finisce e gli altri tornano nell'arena. Chi arriva a partita in corso entra alla successiva. In rete la pausa non c'è.
