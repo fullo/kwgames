@@ -60,6 +60,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,syst
 .lnk{font:inherit;font-weight:600;background:none;border:0;padding:8px 4px;min-height:40px;color:#7b3f9e;text-decoration:underline;cursor:pointer}
 .lvl{display:flex;gap:6px;justify-content:center}
 .lvl .alt{flex:1;padding:4px 8px;font-size:15px;min-height:40px}
+.rot{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);place-items:center;text-align:center;padding:24px}
+.rot div{font-size:20px;font-weight:600;max-width:18em}
+.rot b{display:block;font-size:64px;line-height:1.2}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){.rot{display:grid}}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 @media (max-width:720px){
   .keys,.side{display:none}
@@ -99,6 +103,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
     </details>
   </aside>
 </main>
+<div class="rot" id="rot" role="alert"><div><b aria-hidden="true">📱↺</b>Gira il telefono in verticale: il tavolo è lungo, la tua porta sta in basso.</div></div>
 <script>
 'use strict';
 {
@@ -240,10 +245,10 @@ function face(g,r,look,happy){
   g.beginPath();if(happy)g.arc(0,r*.14,r*.16,.1*Math.PI,.9*Math.PI);else{g.arc(-r*.08,r*.16,r*.08,0,Math.PI);g.moveTo(r*.16,r*.16);g.arc(r*.08,r*.16,r*.08,0,Math.PI)}g.stroke();
 }
 function V(x,y){return flip?[TW-x,TH-y]:[x,y]}
-function draw(t){
-  const g=cx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!W)return;
-  const rim=22;sc=Math.min((W-16)/(TW+rim*2),(H-16)/(TH+rim*2));ox=(W-TW*sc)/2;oy=(H-TH*sc)/2;
-  g.save();g.translate(ox,oy);g.scale(sc,sc);
+const layer=document.createElement('canvas');let layerKey='';
+function tableLayer(rim){
+  const key=cv.width+'|'+cv.height+'|'+flip;if(key===layerKey)return;layerKey=key;
+  layer.width=cv.width;layer.height=cv.height;const g=layer.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.translate(ox,oy);g.scale(sc,sc);
   rr(g,-rim,-rim,TW+rim*2,TH+rim*2,48);g.fillStyle='#d9c8ff';g.fill();
   rr(g,-8,-8,TW+16,TH+16,36);g.fillStyle='#b9a3ea';g.fill();
   rr(g,0,0,TW,TH,30);const gr=g.createLinearGradient(0,0,0,TH);gr.addColorStop(0,'#d2f9e9');gr.addColorStop(.5,'#c4f5df');gr.addColorStop(1,'#d2f9e9');g.fillStyle=gr;g.fill();
@@ -254,6 +259,12 @@ function draw(t){
     g.strokeStyle=COL[s].d;g.globalAlpha=.45;g.lineWidth=6;g.beginPath();g.arc(TW/2,gy,GWID*.7,up?0:Math.PI,up?Math.PI:2*Math.PI);g.stroke();g.globalAlpha=1;
     rr(g,TW/2-GWID/2,up?-16:TH-8,GWID,24,10);g.fillStyle='#2b1846';g.fill();
     for(const k of[-1,1]){g.fillStyle='#fff6fb';g.beginPath();g.arc(TW/2+k*GWID/2,gy,8,0,7);g.fill()}}
+}
+function draw(t){
+  const g=cx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!W)return;
+  const rim=22;sc=Math.min((W-16)/(TW+rim*2),(H-16)/(TH+rim*2));ox=(W-TW*sc)/2;oy=(H-TH*sc)/2;
+  tableLayer(rim);g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.setTransform(dpr,0,0,dpr,0,0);
+  g.save();g.translate(ox,oy);g.scale(sc,sc);
   // scores beside the midline
   const sMe=mode==='net'?myScore():score[0],sOp=mode==='net'?oppScore():score[1];
   const bottomS=flip?1:0;
@@ -536,6 +547,8 @@ function sfx(k,a=1){
 }
 
 /* ---------- start ---------- */
+/* phones only: the wrong orientation shows a note and pauses a game played alone or side by side */
+matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:600px)').addEventListener('change',e=>{if(e.matches&&(mode==='solo'||mode==='local')&&!paused)togglePause()});
 setMute();fit();setPz();
 if(hashCode())enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);

@@ -413,7 +413,8 @@ function presentIds(){
   if(director())for(const s_ of S.values())if(s_.kind==='bot')s.add(s_.id);
   return s;
 }
-function snakeState(s){return{i:s.id,r:M.rd,x:s.x,y:s.y,d:s.d,p:s.pts,a:s.a?1:0}}
+const TAIL=48;   // turn points per update: the rest has already been sent
+function snakeState(s){const o=Math.max(0,s.pts.length-TAIL)&~1;return{i:s.id,r:M.rd,x:s.x,y:s.y,d:s.d,o,p:s.pts.slice(o),a:s.a?1:0}}
 function publish(force){
   if(!arena)return;
   const now=performance.now();if(!force&&now-pubT<66)return;
@@ -452,10 +453,12 @@ function polyCells(p,x,y){
 function applyRemote(e){
   const s=S.get(e.i);if(!s||s.kind!=='remote'||e.r!==M.rd)return false;
   const x=num(e.x,0,GW-1,s.x)|0,y=num(e.y,0,GH-1,s.y)|0,d=num(e.d,0,3,s.d)|0,a=!!e.a;
-  const sig=x+','+y+','+d+','+a+','+(Array.isArray(e.p)?e.p.length:0);
+  const o=Number.isInteger(e.o)&&e.o>=0&&e.o%2===0?e.o:0,inc=Array.isArray(e.p)?e.p.slice(0,4000):[x,y];
+  const sig=x+','+y+','+d+','+a+','+(o+inc.length);
   if(sig===s.sig)return false;
   s.sig=sig;s.lastT=performance.now();
-  const wasA=s.a;s.x=x;s.y=y;s.d=d;s.pts=Array.isArray(e.p)?e.p.slice(0,4000):[x,y];s.cells=polyCells(s.pts,x,y);if(!s.cells.length)s.cells=[y*GW+x];
+  const base=o<=s.pts.length?s.pts.slice(0,o):[];
+  const wasA=s.a;s.x=x;s.y=y;s.d=d;s.pts=base.concat(inc).slice(0,4000);s.cells=polyCells(s.pts,x,y);if(!s.cells.length)s.cells=[y*GW+x];
   if(wasA&&!a){s.a=true;die(s)}else s.a=a;
   return true;
 }

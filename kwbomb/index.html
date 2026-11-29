@@ -372,22 +372,30 @@ function eyes(g,r,look,dead,ink='#2b1846'){
     else{g.beginPath();g.arc(x,y,er,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-er*.35,y-er*.35,er*.4,0,7);g.fill();g.fillStyle=ink}}
   g.fillStyle='rgba(255,100,160,.5)';for(const k of[-1,1]){g.beginPath();g.ellipse(k*r*.58,r*.24,r*.14,r*.08,0,0,7);g.fill()}
 }
+const layer=document.createElement('canvas');let layerKey='';
+function cookie(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);
+  rr(g,-cs*.44,-cs*.44,cs*.88,cs*.88,cs*.26);g.fillStyle='#e9b878';g.fill();g.strokeStyle='#b9824a';g.lineWidth=Math.max(1,cs*.06);g.stroke();
+  g.fillStyle='#7a4a2a';for(const[a,b]of[[-.2,-.18],[.18,-.05],[-.05,.2],[.22,.24],[-.25,.12]]){g.beginPath();g.arc(a*cs,b*cs,cs*.055,0,7);g.fill()}g.restore()}
+function staticLayer(X,Y){
+  const key=cv.width+'|'+cv.height+'|'+grid.join('');if(key===layerKey)return;layerKey=key;
+  layer.width=cv.width;layer.height=cv.height;const g=layer.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  rr(g,ox-6,oy-6,cs*GW+12,cs*GH+12,20);g.fillStyle='#d9c8ff';g.fill();
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){g.fillStyle=(x+y)%2?'#c4f5df':'#b8f0d6';g.fillRect(X(x),Y(y),cs+.5,cs+.5)}
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=grid[idx(x,y)];
+    if(k===1){rr(g,X(x)+1,Y(y)+1,cs-2,cs-2,cs*.22);g.fillStyle='#b9a3ea';g.fill();rr(g,X(x)+cs*.12,Y(y)+cs*.08,cs*.76,cs*.66,cs*.18);g.fillStyle='#d9c8ff';g.fill()}
+    else if(k===2)cookie(g,X(x+.5),Y(y+.5),1)}
+}
 function draw(t){
   const g=cx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!W)return;
   cs=Math.max(8,Math.min((W-20)/GW,(H-20)/GH));ox=(W-cs*GW)/2;oy=(H-cs*GH)/2;
   const now=performance.now(),X=x=>ox+x*cs,Y=y=>oy+y*cs;
-  rr(g,ox-6,oy-6,cs*GW+12,cs*GH+12,20);g.fillStyle='#d9c8ff';g.fill();
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const c=idx(x,y);g.fillStyle=(x+y)%2?'#c4f5df':'#b8f0d6';g.fillRect(X(x),Y(y),cs+.5,cs+.5)}
+  staticLayer(X,Y);g.setTransform(1,0,0,1,0,0);g.drawImage(layer,0,0);g.setTransform(dpr,0,0,dpr,0,0);
   // bubbles revealed under crumbled cookies
   for(let c=0;c<GW*GH;c++){if(items[c]<0||grid[c]||taken.has(c)||!destroyed.has(c))continue;const x=X(c%GW+.5),y=Y(((c/GW)|0)+.5)+Math.sin(t*3+c)*cs*.04;
     g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(x,y,cs*.38,0,7);g.fill();g.strokeStyle='#d9c8ff';g.lineWidth=2;g.stroke();
     g.font=`${cs*.42}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ITEM[items[c]],x,y+cs*.02)}
-  // blocks
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const c=idx(x,y),k=grid[c];
-    if(k===1){rr(g,X(x)+1,Y(y)+1,cs-2,cs-2,cs*.22);g.fillStyle='#b9a3ea';g.fill();rr(g,X(x)+cs*.12,Y(y)+cs*.08,cs*.76,cs*.66,cs*.18);g.fillStyle='#d9c8ff';g.fill()}
-    else if(k===2||burnT[c]>now){const s=k===2?1:Math.max(0,(burnT[c]-now)/420);g.save();g.translate(X(x+.5),Y(y+.5));g.scale(s,s);
-      rr(g,-cs*.44,-cs*.44,cs*.88,cs*.88,cs*.26);g.fillStyle='#e9b878';g.fill();g.strokeStyle='#b9824a';g.lineWidth=Math.max(1,cs*.06);g.stroke();
-      g.fillStyle='#7a4a2a';for(const[a,b]of[[-.2,-.18],[.18,-.05],[-.05,.2],[.22,.24],[-.25,.12]]){g.beginPath();g.arc(a*cs,b*cs,cs*.055,0,7);g.fill()}g.restore()}}
+  // cookies crumbling right now
+  for(let c=0;c<GW*GH;c++)if(grid[c]!==2&&burnT[c]>now)cookie(g,X(c%GW+.5),Y(((c/GW)|0)+.5),Math.max(0,(burnT[c]-now)/420));
   // flames
   for(let c=0;c<GW*GH;c++){if(flameT[c]<=now)continue;const k=(flameT[c]-now)/FLAME,x=X(c%GW+.5),y=Y(((c/GW)|0)+.5),r=cs*(.32+.18*k);
     g.globalAlpha=Math.min(1,k*2);g.fillStyle='#ff8cc0';g.beginPath();g.arc(x,y,r*1.15,0,7);g.fill();g.fillStyle='#ffd84a';g.beginPath();g.arc(x,y,r*.75,0,7);g.fill();g.fillStyle='#fff6fb';g.beginPath();g.arc(x,y,r*.35,0,7);g.fill()}
@@ -526,7 +534,11 @@ function publish(force){
   const now=performance.now();if(!force&&now-pubT<66)return;
   const mine=[...P.values()].filter(p=>p.kind!=='remote').map(pState);
   const p={g:'kwbomb',v:1,id:myId,n:myName,pl:1,j:joinTs,rdy:myRdy,bo:botsPref?1:0,s:mine,m:isHost()?M:null};
-  const s=JSON.stringify(p);
+  let s=JSON.stringify(p);
+  // Claude's room keeps each presence within 4 KiB: trim the shared lists until it fits (everyone also tracks them locally)
+  if(netKind==='claude'){const size=()=>new TextEncoder().encode(s=JSON.stringify(p)).length;
+    if(p.m&&size()>3900)p.m=Object.assign({},p.m,{dz:p.m.dz.slice(-60),tk:p.m.tk.slice(-24)});
+    for(const e of p.s)if(size()>3900)e.g=e.g.slice(-4)}
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';

@@ -74,6 +74,22 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,syst
 .pad button{font:700 26px Fredoka,sans-serif;width:78px;height:70px;border-radius:20px;border:2px solid var(--edge);background:var(--deep);color:var(--ink);touch-action:none;cursor:pointer;padding:0}
 .pad button.on{background:var(--lilac);color:var(--bg)}
 .pad .fire{width:88px;height:88px;border-radius:50%;background:var(--pink);border-color:#d1609a;color:#fff;font-size:30px}
+/* phone held sideways: the field takes the whole height, the buttons sit in the margins on its sides */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .keys,.side{display:none}
+  .top{padding:4px 10px;min-height:40px}
+  .logo{font-size:20px}
+  .tg{min-height:32px;padding:2px 10px;font-size:13px}
+  .stage{padding:0 6px max(6px,env(safe-area-inset-bottom))}
+  .pad{display:flex;position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));padding:0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:5}
+  .pad .mv{gap:8px}
+  .pad button{pointer-events:auto;width:52px;height:56px;font-size:22px;opacity:.85}
+  .pad .fire{width:76px;height:76px;font-size:26px}
+}
+.rot{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);place-items:center;text-align:center;padding:24px}
+.rot div{font-size:20px;font-weight:600;max-width:18em}
+.rot b{display:block;font-size:64px;line-height:1.2}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){.rot{display:grid}}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 @media (pointer:coarse),(max-width:720px){.pad{display:flex}}
 @media (max-width:720px){
@@ -129,6 +145,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
   <div class="mv"><button data-a="L" aria-label="Sinistra">◀</button><button data-a="R" aria-label="Destra">▶</button></div>
   <button class="fire" data-a="F" aria-label="Arpione">⇡</button>
 </nav>
+<div class="rot" id="rot" role="alert"><div><b aria-hidden="true">📱↻</b>Gira il telefono in orizzontale: le bolle hanno bisogno di spazio per rimbalzare.</div></div>
 <script>
 'use strict';
 {
@@ -335,7 +352,7 @@ function draw(t){
   g.font='700 18px Fredoka,sans-serif';g.textBaseline='middle';
   G.pl.forEach((p,k)=>{const x=k?VW-16:16;g.textAlign=k?'right':'left';g.fillStyle=PC(p).d;g.fillText(('♥'.repeat(Math.max(0,p.lives)))||'—',x,24);
     const tags=[p.dbl>0?'×2':'',p.stk>0?'📌':'',p.sh>0?'🛡️':''].filter(Boolean).join(' ');if(tags){g.font='600 14px Fredoka,system-ui,sans-serif';g.fillText(tags,x,44);g.font='700 18px Fredoka,sans-serif'}});
-  if(G.ph!=='idle'){g.textAlign='center';g.fillStyle=G.t<15?'#e0559a':'#2b1846';g.fillText((G.frz>0?'⏱️ ':'')+Math.max(0,Math.ceil(G.t)),VW/2,24)}
+  if(G.ph!=='idle'){g.textAlign='center';g.fillStyle=G.t<15?'#e0559a':'#2b1846';g.fillText((G.frz>0?'⏱️ ':'')+Math.max(0,Math.ceil(G.t)),VW/2,24);g.font='600 14px Fredoka,sans-serif';g.fillStyle='#2b1846';g.fillText(G.score.toLocaleString('it-IT')+' punti · livello '+G.lv,VW/2,44)}
   const big=(s,col,sub)=>{g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font='700 46px Fredoka,sans-serif';g.lineWidth=10;g.strokeStyle='#2b1846';g.strokeText(s,VW/2,VH/2-14);g.fillStyle=col;g.fillText(s,VW/2,VH/2-14);
     if(sub){g.font='700 20px Fredoka,sans-serif';g.lineWidth=6;g.strokeText(sub,VW/2,VH/2+24);g.fillStyle='#fff';g.fillText(sub,VW/2,VH/2+24)}};
   if(G.ph==='ready')big('Livello '+G.lv,'#fff',scene[0]);
@@ -428,7 +445,8 @@ function publish(force){
   const p={g:'kwpang',v:1,id:myId,n:myName,pl:1,j:joinTs,st:netSt,rd,
     me:me&&netSt!=='lobby'&&netSt!=='ready'?{c:me.ch,x:r1(me.x),f:me.f,m:me.mv,l:me.lives,v:r1(me.inv),s:me.sh,a:me.alive?1:0,d:r1(me.dbl),k:r1(me.stk),h:shots.filter(h=>h.own).map(h=>[h.id,r1(h.x),r1(h.y),h.st?1:0]),pk:me.pk||[]}:null,
     w:mySlot===0&&netSt!=='lobby'&&netSt!=='ready'?{lv:G.lv,sd:G.seed,ph:G.ph,t:r1(G.t),sc:G.score,fz:r1(G.frz),bn:G.bonus||0,bb:G.bb.map(b=>[b.id,r1(b.x),r1(b.y),r1(b.vx),r1(b.vy),b.s,b.c]),it:G.it.map(i=>[i.id,r1(i.x),r1(i.y),i.k,r1(i.t)]),hk:[...hits].slice(-12)}:null};
-  const s=JSON.stringify(p);
+  let s=JSON.stringify(p);
+  if(netKind==='claude'&&p.w&&new TextEncoder().encode(s).length>3900){p.w.bb=p.w.bb.map(a=>a.map(v=>typeof v==='number'?Math.round(v):v));p.w.hk=p.w.hk.slice(-4);s=JSON.stringify(p)}
   if(force||s!==lastPub){lastPub=s;pubT=now;arena.presence(p).catch(()=>{})}
 }
 function beginNet(){
@@ -603,6 +621,8 @@ function sfx(k,n=0){
 }
 
 /* ---------- start ---------- */
+/* phones only: the wrong orientation shows a note and pauses a game played alone or side by side */
+matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:600px)').addEventListener('change',e=>{if(e.matches&&(mode==='solo'||mode==='local')&&!paused)togglePause()});
 setMute();fit();setPz();demo();
 if(hashCode())enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
