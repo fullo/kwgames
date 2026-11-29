@@ -39,6 +39,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWRun | [`kwrun/`](kwrun/) | Corsa e spari a scorrimento in un mondo di dolci, livelli generati e un boss alla fine, anche in squadra |
 | KWTubes | [`kwtubes/`](kwtubes/) | Provette di gelatine da riordinare per colore, livelli verificati da un risolutore, gara fino a 4 |
 | KWSlide | [`kwslide/`](kwslide/) | Parcheggio di dolcetti da far scorrere per liberare la macchinina, par calcolato, gara fino a 4 |
+| KWGolf | [`kwgolf/`](kwgolf/) | Minigolf con buche generate, ostacoli che si muovono e tutti che tirano insieme, fino a 4 |
 
 ## Impianto comune
 
