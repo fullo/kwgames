@@ -91,6 +91,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
       <ul>
         <li>Muovi la tua <b>paletta</b> con il mouse o con il dito e spingi il dischetto nella porta di fronte.</li>
         <li>Resti nella tua metà campo. Vince chi segna <b>7 gol</b>.</li>
+        <li>Contro il bot: con <b>Tenero</b> il dischetto parte lento e accelera piano piano, con <b>Furbo</b> un po' meno, con <b>Tosto</b> va a tutta da subito.</li>
         <li>Da tastiera: WASD o frecce.</li>
         <li><b>Due sullo stesso telefono</b>: appoggiatelo sul tavolo, ognuno usa la sua metà con un dito. Con la tastiera: WASD sotto, frecce sopra.</li>
         <li>In rete ognuno si vede in basso; chi arriva per terzo guarda la partita.</li>
@@ -145,7 +146,7 @@ function hitPaddle(p){
   if(d>=m||d===0)return false;
   const nx=dx/d,ny=dy/d;pk.x=p.x+nx*m;pk.y=p.y+ny*m;
   const rvx=pk.vx-p.vx,rvy=pk.vy-p.vy,rn=rvx*nx+rvy*ny;
-  if(rn<0){pk.vx-=(1+E)*rn*nx;pk.vy-=(1+E)*rn*ny;const s=Math.hypot(pk.vx,pk.vy);if(s>VMAX){pk.vx*=VMAX/s;pk.vy*=VMAX/s}sfx('hit',Math.min(1,s/1600));return true}
+  if(rn<0){pk.vx-=(1+E)*rn*nx;pk.vy-=(1+E)*rn*ny;const s=Math.hypot(pk.vx,pk.vy),vm=vmaxNow();if(s>vm){pk.vx*=vm/s;pk.vy*=vm/s}sfx('hit',Math.min(1,s/1600));return true}
   return false;
 }
 function post(px,py){
@@ -165,24 +166,36 @@ function stepPuck(dt,paddles){
     if(pk.y<-KR*.6)return 1;
     if(pk.y>TH+KR*.6)return 0;
   }
-  const f=Math.exp(-.28*dt);pk.vx*=f;pk.vy*=f;
+  const f=Math.exp(-(mode==='solo'?[.6,.4,.28][lvl]:.28)*dt);pk.vx*=f;pk.vy*=f;
+  const s=Math.hypot(pk.vx,pk.vy),vm=vmaxNow();if(s>vm){pk.vx*=vm/s;pk.vy*=vm/s}
   return-1;
+}
+/* against the bot the puck starts slow and speeds up over the first minute or so; Tosto is full speed from the start */
+let matchT=0;
+function vmaxNow(){
+  if(mode!=='solo')return VMAX;
+  const el=Math.min(1,(performance.now()-matchT)/[90000,60000,1][lvl]);
+  return[900+el*500,1350+el*550,VMAX][lvl];
 }
 function serve(side){pk.x=TW/2;pk.y=side===0?TH*.66:TH*.34;pk.vx=pk.vy=0;trail.length=0}
 
 /* ---------- bot ---------- */
 function botTarget(dt){
-  const p=pd[1],sp=[1000,1450,1950][lvl]+Math.max(0,score[0]-score[1])*90;
+  const p=pd[1],lead=score[0]-score[1],sp=Math.max(450,[650,1100,1750][lvl]+lead*(lead>0?70:[90,50,0][lvl]));
+  // Tenero and Furbo think a little late and aim loosely
+  bt.t-=dt;if(bt.t>0){move_(p,bt.x,bt.y,sp,dt);return}
+  bt.t=[.22,.1,0][lvl];
   let tx,ty;
   if(pk.y<TH/2+KR&&(pk.vy<400||pk.y<p.y+PR)){
     if(p.y<pk.y-8){// behind the puck: strike towards the bottom goal
-      const gx=TW/2+(Math.random()-.5)*60,gy=TH,dx=gx-pk.x,dy=gy-pk.y,d=Math.hypot(dx,dy)||1;
+      const gx=TW/2+(Math.random()-.5)*[320,160,60][lvl],gy=TH,dx=gx-pk.x,dy=gy-pk.y,d=Math.hypot(dx,dy)||1;
       tx=pk.x-dx/d*(PR*.5);ty=pk.y-dy/d*(PR*.5);
     }else{tx=pk.x+(pk.x<TW/2?PR+KR+6:-(PR+KR+6));ty=pk.y-PR-KR}
   }else{tx=TW/2+(pk.x-TW/2)*.45;ty=PR+70}
-  let dx=tx-p.x,dy=ty-p.y;const d=Math.hypot(dx,dy),m=sp*dt;if(d>m){dx*=m/d;dy*=m/d}
-  p.tx=p.x+dx;p.ty=p.y+dy;
+  bt.x=tx;bt.y=ty;move_(p,tx,ty,sp,dt);
 }
+const bt={t:0,x:TW/2,y:TH*.18};
+function move_(p,tx,ty,sp,dt){let dx=tx-p.x,dy=ty-p.y;const d=Math.hypot(dx,dy),m=sp*dt;if(d>m){dx*=m/d;dy*=m/d}p.tx=p.x+dx;p.ty=p.y+dy}
 
 /* ---------- loop ---------- */
 let last=performance.now();
@@ -276,9 +289,10 @@ new ResizeObserver(fit).observe(well);
 /* ---------- modes ---------- */
 const keyMode=[false,false];
 function resetTable(){pd[0].x=TW/2;pd[0].y=TH*.82;pd[1].x=TW/2;pd[1].y=TH*.18;for(const p of pd){p.vx=p.vy=0;p.tx=p.ty=null;p.kx=p.ky=0}pk.x=TW/2;pk.y=TH/2;pk.vx=pk.vy=0;trail.length=0;fx.length=0}
-function startSolo(){leaveNet();mode='solo';flip=false;paused=false;score=[0,0];resetTable();serve(Math.random()<.5?0:1);phase='count';phT=performance.now();hideOv();setPz()}
+function startSolo(){leaveNet();mode='solo';flip=false;paused=false;score=[0,0];matchT=performance.now();bt.t=0;resetTable();serve(Math.random()<.5?0:1);phase='count';phT=performance.now();hideOv();setPz()}
 function startLocal(){leaveNet();mode='local';flip=false;paused=false;score=[0,0];resetTable();serve(Math.random()<.5?0:1);phase='count';phT=performance.now();hideOv();setPz()}
-function togglePause(){if(mode!=='solo'&&mode!=='local')return;if(phase==='over')return;paused=!paused;if(paused)showOv('pause');else{hideOv();last=performance.now()}setPz()}
+let pauseAt=0;
+function togglePause(){if(mode!=='solo'&&mode!=='local')return;if(phase==='over')return;paused=!paused;if(paused){pauseAt=performance.now();showOv('pause')}else{const d=performance.now()-pauseAt;matchT+=d;phT+=d;hideOv();last=performance.now()}setPz()}
 function setPz(){$('pz').hidden=mode==='net'||mode==='idle';$('pz').textContent=paused?'Riprendi':'Pausa'}
 function toTitle(){leaveNet();mode='idle';phase='idle';paused=false;flip=false;resetTable();setPz();showOv('title')}
 
