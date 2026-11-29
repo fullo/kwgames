@@ -334,12 +334,13 @@ function eyes(g,r,dead){
   g.fillStyle='rgba(255,100,160,.5)';for(const k of[-1,1]){g.beginPath();g.ellipse(k*r*.66,r*.32,r*.15,r*.09,0,0,7);g.fill()}
 }
 function carTop(g,c,t){
-  const P=PAL[c.slot];g.save();g.translate(c.x,c.y);g.rotate(c.h);
-  g.fillStyle='rgba(43,24,70,.22)';rr(g,-CR+3,-CR*.7+4,CR*2,CR*1.4,8);g.fill();
-  g.fillStyle='#2b1846';for(const[a,b]of[[-9,-11],[-9,7],[7,-11],[7,7]]){rr(g,a,b,7,4,2);g.fill()}
-  const gr=g.createLinearGradient(0,-CR,0,CR);gr.addColorStop(0,P.l);gr.addColorStop(.6,P.b);gr.addColorStop(1,P.d);g.fillStyle=gr;rr(g,-CR,-CW/2,CR*2,CW,9);g.fill();g.strokeStyle='#2b1846';g.lineWidth=1.6;g.stroke();
-  g.fillStyle='rgba(255,255,255,.7)';rr(g,-3,-CR*.45,10,CR*.9,4);g.fill();
-  g.save();g.translate(CR*.55,0);g.rotate(Math.PI/2);eyes(g,7);g.restore();
+  const P=PAL[c.slot];g.save();g.translate(c.x,c.y);g.rotate(c.h);g.scale(1.6,1.6);   // drawn bigger than its footprint, so it reads from above
+  g.fillStyle='rgba(43,24,70,.22)';rr(g,-CR+2,-CW/2+4,CR*2,CW,CW/2);g.fill();
+  g.fillStyle='#2b1846';for(const[a,b]of[[-11,-12],[-11,8],[6,-12],[6,8]]){rr(g,a,b,8,4.5,2.2);g.fill()}
+  const gr=g.createLinearGradient(0,-CW/2,0,CW/2);gr.addColorStop(0,P.l);gr.addColorStop(.55,P.b);gr.addColorStop(1,P.d);g.fillStyle=gr;rr(g,-CR,-CW/2,CR*2,CW,CW*.48);g.fill();g.strokeStyle='#2b1846';g.lineWidth=1.8;g.stroke();
+  g.fillStyle='#d8efff';g.beginPath();g.ellipse(-3,0,8.5,6.8,0,0,7);g.fill();g.strokeStyle='#2b1846';g.lineWidth=1.2;g.stroke();
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(-5,-2.6,2.6,1.3,-.4,0,7);g.fill();
+  g.save();g.translate(CR*.62,0);g.rotate(Math.PI/2);eyes(g,6.5);g.restore();
   if(c.boost>0){g.fillStyle='#ffd84a';g.beginPath();g.moveTo(-CR,-4);g.lineTo(-CR-10-Math.random()*6,0);g.lineTo(-CR,4);g.fill()}
   g.restore();
 }
@@ -431,44 +432,52 @@ function decoBack(g,d){
   else if(d.k===2){g.fillStyle='#ffd84a';rr(g,-16*s,-34*s,32*s,34*s,8*s);g.fill();g.fillStyle='#2b1846';g.beginPath();g.arc(-6*s,-20*s,2*s,0,7);g.arc(6*s,-20*s,2*s,0,7);g.fill()}
   else{g.fillStyle='#7cc8ff';g.beginPath();g.moveTo(-18*s,0);g.lineTo(0,-58*s);g.lineTo(18*s,0);g.closePath();g.fill();g.fillStyle='#fff6fb';g.beginPath();g.moveTo(-6*s,-40*s);g.lineTo(0,-58*s);g.lineTo(6*s,-40*s);g.closePath();g.fill()}
 }
-/* a little 3D car, in the same units as the road (32 long, 19 wide): body, glass cabin, roof, four wheels
-   (the front ones turn with the steering), spoiler, lights. Faces facing away are skipped, the rest drawn far to near. */
+/* a jelly car in 3D: the body and the glass bubble are stacks of rounded slices (each one a squircle projected on the
+   road), wide in the middle and narrower at the bottom and top, so it looks soft from every side. The face sits on the
+   end that looks at the camera: from behind you see the back of a smiling car. Same units as the road: 34 long, 21 wide. */
 function car3D(g,c,t,Q,pj,poly,cam){
-  const P=PAL[c.slot],ch=Math.cos(c.h),sh=Math.sin(c.h),bob=RM?0:Math.sin(t*28+c.slot)*.25*(Math.abs(c.v)>40?1:0);
-  const W=(lx,ly,lz)=>[c.x+ch*lx-sh*ly,c.y+sh*lx+ch*ly,lz];
-  const faces=[];
-  // a solid from a bottom rectangle and a (possibly smaller) top rectangle; rot turns it around its own centre
-  const solid=(b,tp,z0,z1,col,rot=0,cx0=0,cy0=0)=>{
-    const rr_=(x,y)=>{if(!rot)return[x,y];const dx=x-cx0,dy=y-cy0,cr=Math.cos(rot),sr=Math.sin(rot);return[cx0+dx*cr-dy*sr,cy0+dx*sr+dy*cr]};
-    const ring=(r,z)=>[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(([x,y])=>{const[a,b2]=rr_(x,y);return W(a,b2,z)});
-    const B=ring(b,z0+bob),Tp=ring(tp,z1+bob),cen=[0,0,0];for(const v of[...B,...Tp])for(let k=0;k<3;k++)cen[k]+=v[k]/8;
-    const quads=[[Tp[0],Tp[1],Tp[2],Tp[3],col.top],[B[0],B[1],Tp[1],Tp[0],col.side],[B[2],B[3],Tp[3],Tp[2],col.side],[B[1],B[2],Tp[2],Tp[1],col.front],[B[3],B[0],Tp[0],Tp[3],col.back]];
-    for(const[a,b2,c2,d,fc]of quads){if(!fc)continue;
-      const fcen=[0,1,2].map(k=>(a[k]+b2[k]+c2[k]+d[k])/4),u=[0,1,2].map(k=>b2[k]-a[k]),v=[0,1,2].map(k=>d[k]-a[k]);
-      let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-      if(n[0]*(fcen[0]-cen[0])+n[1]*(fcen[1]-cen[1])+n[2]*(fcen[2]-cen[2])<0)n=n.map(x=>-x);
-      if(n[0]*(cam.x-fcen[0])+n[1]*(cam.y-fcen[1])+n[2]*(cam.z-fcen[2])<=0)continue;
-      faces.push({q:[a,b2,c2,d].map(p=>Q(p[0],p[1],p[2])),z:Q(fcen[0],fcen[1],fcen[2]).zc,fc,front:fc===col.front&&col.face})}
-  };
-  const R=(x0,x1,y0,y1)=>[x0,x1,y0,y1];
-  const tyre={top:'#4a2e75',side:'#2b1846',front:'#2b1846',back:'#2b1846'};
-  const st=(c.steer||0)*.45;
-  for(const fx of[10,-10])for(const sy of[-1,1]){const y0=sy*8.5,y1=sy*12.5,lo=Math.min(y0,y1),hi=Math.max(y0,y1);solid(R(fx-4,fx+4,lo,hi),R(fx-3.4,fx+3.4,lo,hi),0,6.5,tyre,fx>0?st:0,fx,sy*10.5)}
-  solid(R(-16,16,-9.5,9.5),R(-15,13.5,-8.8,8.8),2.2,8.4,{top:P.l,side:P.b,front:P.d,back:P.d});
-  solid(R(-9,6,-8,8),R(-6.5,1.5,-6.6,6.6),8.4,14.6,{top:P.b,side:'#cfe6ff',front:'#e8f7ff',back:'#bcdcff',face:1});
-  solid(R(-16.4,-13,-10,10),R(-16.4,-13.6,-10,10),8.4,11.2,{top:P.d,side:P.d,front:P.d,back:P.d});
-  for(const sy of[-1,1]){const y0=Math.min(sy*5,sy*8.6),y1=Math.max(sy*5,sy*8.6),h0=Math.min(sy*4.5,sy*8),h1=Math.max(sy*4.5,sy*8);
-    solid(R(-16.6,-15.8,y0,y1),R(-16.6,-15.8,y0,y1),4.6,7,{top:'#ff5c8a',side:'#ff5c8a',front:'#ff5c8a',back:c.v<-5||(c.kind==='me'&&inp[localIds.indexOf(c.id)]?.B)?'#ff2f6d':'#ff7aa3'})
-    solid(R(15.6,16.4,h0,h1),R(15.6,16.4,h0,h1),4.4,6.6,{top:'#fff6b0',side:'#fff6b0',front:'#fff6b0',back:'#fff6b0'})}
-  // shadow on the ground
-  {const s=[W(-17,-11,0),W(17,-11,0),W(17,11,0),W(-17,11,0)].map(p=>Q(p[0],p[1],0));g.fillStyle='rgba(43,24,70,.28)';if(poly(s))g.fill()}
-  faces.sort((a,b)=>b.z-a.z);
-  g.lineJoin='round';
-  for(const f of faces){if(!poly(f.q))continue;g.fillStyle=f.fc;g.fill();g.strokeStyle='rgba(43,24,70,.55)';g.lineWidth=1;g.stroke();
-    // eyes on the windscreen, for the cars that come towards you
-    if(f.front&&f.q.every(q=>q.zc>12)){const ps=f.q.map(pj),mx=(ps[0].x+ps[1].x+ps[2].x+ps[3].x)/4,my=(ps[0].y+ps[1].y+ps[2].y+ps[3].y)/4,w=Math.hypot(ps[1].x-ps[0].x,ps[1].y-ps[0].y)+Math.hypot(ps[2].x-ps[3].x,ps[2].y-ps[3].y),er=Math.max(1,w*.05);
-      g.fillStyle='#2b1846';for(const k of[-1,1]){g.beginPath();g.arc(mx+k*w*.12,my,er,0,7);g.fill()}}}
-  if(c.boost>0){const a=Q(...W(-16.5,-3,3.5)),b2=Q(...W(-16.5,3,3.5)),tip=Q(...W(-26-Math.random()*6,0,4.5));g.fillStyle='#ffd84a';if(poly([a,b2,tip]))g.fill()}
+  const P=PAL[c.slot],ch=Math.cos(c.h),sh=Math.sin(c.h),bob=RM?0:Math.abs(Math.sin(t*14+c.slot))*.6*(Math.abs(c.v)>40?1:0);
+  const L=(lx,ly,lz)=>[c.x+ch*lx-sh*ly,c.y+sh*lx+ch*ly,lz],W=(lx,ly,lz)=>{const p=L(lx,ly,lz);return Q(p[0],p[1],p[2])};
+  const far_=Q(c.x,c.y,0).zc>520,NV=far_?10:16;
+  const loop=(cx0,hx,hy,z,k=4,n=NV)=>{const out=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+    out.push(W(cx0+Math.sign(ca)*Math.pow(Math.abs(ca),2/k)*hx,Math.sign(sa)*Math.pow(Math.abs(sa),2/k)*hy,z))}return out};
+  const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'};
+  // local position of the camera: which end and which side we see
+  const lx=(cam.x-c.x)*ch+(cam.y-c.y)*sh,ly=-(cam.x-c.x)*sh+(cam.y-c.y)*ch,endS=lx>=0?1:-1;
+  // shadow
+  g.fillStyle='rgba(43,24,70,.26)';if(poly(loop(0,19,12.5,0,3)))g.fill();
+  // chubby wheels: dark discs standing at the four corners, the front ones turn with the steering
+  const st=(c.steer||0)*.45,wheel=(fx,sy)=>{const rot=fx>0?st:0,cr=Math.cos(rot),sr=Math.sin(rot),pts=[];
+    for(let i=0;i<10;i++){const a=i/10*Math.PI*2,u=Math.cos(a)*4.6,z=3.6+Math.sin(a)*3.6;pts.push(W(fx+u*cr,sy*10.4+u*sr,Math.max(0,z)+bob*.3))}
+    g.fillStyle='#2b1846';if(poly(pts))g.fill();const hub=far_?[]:pts.map((_,i)=>{const a=i/10*Math.PI*2,u=Math.cos(a)*1.8;return W(fx+u*cr,sy*(10.4+(ly*sy>0?1.2:-1.2))+u*sr,3.6+Math.sin(a)*1.8+bob*.3)});
+    g.fillStyle=P.l;if(hub.length&&poly(hub))g.fill()};
+  const wh=[[10,-1],[10,1],[-10,-1],[-10,1]].sort((a,b)=>{const za=W(a[0],a[1]*10,0).zc,zb=W(b[0],b[1]*10,0).zc;return zb-za});
+  // far wheels first, then the body, then near wheels
+  const near=wh.filter(([,sy])=>sy*ly>0),far=wh.filter(([,sy])=>sy*ly<=0);
+  for(const[fx,sy]of far)wheel(fx,sy);
+  // body slices: [height, scale]
+  // fewer slices for cars far away; the outline is stroked only on the widest slices, which make the silhouette
+  const body=far_?[[2.2,.86],[5.2,1],[8.4,.92]]:[[2.2,.84],[3.8,.96],[5.4,1],[7,.98],[8.6,.9]];
+  const cab=far_?[[9.4,1],[12.6,.92],[15,.55]]:[[9.4,1],[11.4,.99],[13.2,.9],[14.6,.72],[15.7,.45]];
+  const slice=(cx0,hx,hy,z,col,outline,k)=>{if(outline&&(k<.95||far_))return;const pts=loop(cx0,hx,hy,z+bob);if(!poly(pts))return;if(outline){g.strokeStyle='#2b1846';g.lineWidth=2.6;g.lineJoin='round';g.stroke()}else{g.fillStyle=col;g.fill()}};
+  for(const pass of[1,0]){
+    body.forEach(([z,k],i)=>slice(0,17*k,10.5*k,z,mix(P.d,P.l,i/(body.length-1)*.85),pass,k));
+    cab.forEach(([z,k],i)=>{const n=cab.length,glass=i<n-2;slice(-3,9.5*k,7.6*k,z,glass?mix('#bfe2ff','#eaf7ff',i/Math.max(1,n-3)):mix(P.b,P.l,(i-n+2)),pass,k)});
+  }
+  // a glint on the glass bubble
+  {const a=W(-3+endS*2,ly>=0?3:-3,13.6),p=a.zc>12?pj(a):null;if(p){g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(p.x,p.y,2.4*p.k,1.3*p.k,-.4,0,7);g.fill()}}
+  for(const[fx,sy]of near)wheel(fx,sy);
+  // lights: taillights at the back, round headlights at the front
+  for(const sy of[-1,1]){const tl=W(-17.2,sy*6.5,6.2+bob),hl=W(17.2,sy*6.5,6+bob);
+    for(const[q,col,r,end]of[[tl,c.v<-5||(c.kind==='me'&&inp[localIds.indexOf(c.id)]?.B)?'#ff2f6d':'#ff7aa3',1.4,-1],[hl,'#fff6b0',1.7,1]]){if(q.zc<12||end!==endS||Math.abs(lx)<Math.abs(ly)*.3)continue;const p=pj(q);g.fillStyle=col;g.beginPath();g.arc(p.x,p.y,r*p.k,0,7);g.fill()}}
+  // the face, on the end of the glass bubble that looks at the camera
+  {const ex=-3+endS*9.2,e1=W(ex,-3.4,12.2+bob),e2=W(ex,3.4,12.2+bob),m=W(ex,0,10.3+bob),b1=W(ex+endS*.4,-6,10.6+bob),b2=W(ex+endS*.4,6,10.6+bob);
+    if([e1,e2,m].every(q=>q.zc>14)&&Math.abs(lx)>Math.abs(ly)*.35){
+      const P1=pj(e1),P2=pj(e2),PM=pj(m),k=(P1.k+P2.k)/2,er=Math.max(1.1,1.35*k);
+      g.fillStyle='rgba(255,100,160,.55)';for(const b of[b1,b2]){const pb=pj(b);g.beginPath();g.ellipse(pb.x,pb.y,1.8*k,1.1*k,0,0,7);g.fill()}
+      for(const p of[P1,P2]){g.fillStyle='#2b1846';g.beginPath();g.arc(p.x,p.y,er,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(p.x-er*.35,p.y-er*.4,er*.42,0,7);g.fill()}
+      g.strokeStyle='#2b1846';g.lineWidth=Math.max(1,.7*k);g.lineCap='round';g.beginPath();g.arc(PM.x,PM.y-.4*k,1.2*k,.15*Math.PI,.85*Math.PI);g.stroke()}}
+  if(c.boost>0){const a=W(-17.5,-3,4),b2=W(-17.5,3,4),tip=W(-27-Math.random()*6,0,5);g.fillStyle='#ffd84a';if(poly([a,b2,tip]))g.fill()}
 }
 function draw(t){
   const g=cx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!W||!T.n)return;
