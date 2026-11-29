@@ -27,7 +27,7 @@ In due sullo stesso PC, chi sta a destra prende il personaggio successivo a quel
 - **Tempo.** Ogni livello dura 100 secondi. Se il tempo finisce, perdi un cuore e il livello riparte con altri 50 secondi. Se pulisci lo schermo prima, il tempo che avanza diventa bonus.
 - **Cuori.** Ne hai 3. Dopo un colpo resti invulnerabile per qualche istante.
 - **Regali**, che a volte cadono dalle bolle:
-  - ×2: due arpioni per 20 secondi;
+  - ×2: due arpioni per 20 secondi; se lo riprendi mentre è attivo, diventano quattro;
   - 📌: l'arpione resta appeso al soffitto;
   - 🛡️: uno scudo;
   - ⏱️: bolle ferme per 4 secondi;

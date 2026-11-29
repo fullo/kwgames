@@ -133,7 +133,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
       <ul>
         <li>Spara il <b>nastro-arpione</b> verso l'alto: una bolla colpita si divide in due più piccole, le più piccole scoppiano.</li>
         <li>Libera lo schermo prima che finisca il tempo. Se una bolla ti tocca perdi un cuore.</li>
-        <li>Le bolle a volte lasciano un regalo: <b>×2</b> due arpioni, <b>📌</b> arpione che resta appeso, <b>🛡️</b> scudo, <b>⏱️</b> bolle ferme, <b>💥</b> tutte in pezzetti.</li>
+        <li>Le bolle a volte lasciano un regalo: <b>×2</b> due arpioni (presi due volte: quattro), <b>📌</b> arpione che resta appeso, <b>🛡️</b> scudo, <b>⏱️</b> bolle ferme, <b>💥</b> tutte in pezzetti.</li>
         <li>Due sullo stesso PC: <b>sinistra</b> A D e W, <b>destra</b> frecce e ↑. Si gioca insieme.</li>
         <li>In rete si gioca in due, insieme, nella stessa arena.</li>
         <li>Nel menu scegli il personaggio: <b>Mochi</b>, <b>Fragola</b>, <b>Matcha</b> o <b>Mirtillo</b>. Cambia solo l'aspetto.</li>
@@ -185,14 +185,14 @@ function buildLevel(lv,seed){
   for(let i=0;i<bigs;i++){const s=i===0?0:(r()<.5?1:0);G.bb.push(bubble(80+(VW-160)*(bigs===1?.3:i/(bigs-1)),120+r()*60,s,i%2?-1:1,-80))}
   if(lv>=5)G.bb.push(bubble(VW/2,90,Math.max(0,2-Math.floor(lv/6)),r()<.5?1:-1,0));
 }
-function newPl(i){return{i,x:VW*(i?0.62:0.38),f:1,lives:3,inv:0,sh:0,dbl:0,stk:0,hp:[],hid:1,alive:true,local:true,mv:0,walk:0}}
+function newPl(i){return{i,x:VW*(i?0.62:0.38),f:1,lives:3,inv:0,sh:0,dbl:0,mul:2,stk:0,hp:[],hid:1,alive:true,local:true,mv:0,walk:0}}
 const shots=[];          // harpoons: {id,pi,x,y(tip),st(stuck until)}
 
 /* ---------- rules ---------- */
 function harpoonsOf(pi){return shots.filter(h=>h.pi===pi)}
 function fire(p){
   if(!p.alive||G.ph!=='play')return;
-  const max=p.dbl>0?2:1;if(harpoonsOf(p.i).length>=max)return;
+  const max=p.dbl>0?p.mul:1;if(harpoonsOf(p.i).length>=max)return;
   shots.push({id:myId+'.'+(p.hid++),pi:p.i,x:p.x,y:FY-6,st:0,own:true});sfx('shot');
 }
 function split(b,byPi){
@@ -238,7 +238,7 @@ function hurt(p){
   if(p.lives<=0){p.alive=false}
 }
 function applyItem(p,k){
-  if(k===0)p.dbl=20;else if(k===1)p.stk=20;else if(k===2)p.sh=1;
+  if(k===0){p.mul=p.dbl>0?4:2;p.dbl=20}else if(k===1)p.stk=20;else if(k===2)p.sh=1;
   else if(k===3)G.frz=4;
   else if(k===4){for(const b of[...G.bb])if(b.s<3)split(b,p.i)}
   sfx('item');
@@ -249,7 +249,7 @@ let last=performance.now(),held=[{L:0,R:0},{L:0,R:0}];
 function movePl(p,dt){
   const h=held[p.ctl??p.i]||held[0];p.mv=(h.R?1:0)-(h.L?1:0);
   if(p.mv&&p.alive){p.x=Math.max(PW,Math.min(VW-PW,p.x+p.mv*PSPD*dt));p.f=p.mv;p.walk+=dt}
-  p.inv=Math.max(0,p.inv-dt);p.dbl=Math.max(0,p.dbl-dt);p.stk=Math.max(0,p.stk-dt);
+  p.inv=Math.max(0,p.inv-dt);p.dbl=Math.max(0,p.dbl-dt);if(!p.dbl)p.mul=2;p.stk=Math.max(0,p.stk-dt);
 }
 function sim(dt){
   const now=performance.now();
@@ -351,7 +351,7 @@ function draw(t){
   // HUD on the canvas: lives, time
   g.font='700 18px Fredoka,sans-serif';g.textBaseline='middle';
   G.pl.forEach((p,k)=>{const x=k?VW-16:16;g.textAlign=k?'right':'left';g.fillStyle=PC(p).d;g.fillText(('♥'.repeat(Math.max(0,p.lives)))||'—',x,24);
-    const tags=[p.dbl>0?'×2':'',p.stk>0?'📌':'',p.sh>0?'🛡️':''].filter(Boolean).join(' ');if(tags){g.font='600 14px Fredoka,system-ui,sans-serif';g.fillText(tags,x,44);g.font='700 18px Fredoka,sans-serif'}});
+    const tags=[p.dbl>0?'×'+p.mul:'',p.stk>0?'📌':'',p.sh>0?'🛡️':''].filter(Boolean).join(' ');if(tags){g.font='600 14px Fredoka,system-ui,sans-serif';g.fillText(tags,x,44);g.font='700 18px Fredoka,sans-serif'}});
   if(G.ph!=='idle'){g.textAlign='center';g.fillStyle=G.t<15?'#e0559a':'#2b1846';g.fillText((G.frz>0?'⏱️ ':'')+Math.max(0,Math.ceil(G.t)),VW/2,24);g.font='600 14px Fredoka,sans-serif';g.fillStyle='#2b1846';g.fillText(G.score.toLocaleString('it-IT')+' punti · livello '+G.lv,VW/2,44)}
   const big=(s,col,sub)=>{g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font='700 46px Fredoka,sans-serif';g.lineWidth=10;g.strokeStyle='#2b1846';g.strokeText(s,VW/2,VH/2-14);g.fillStyle=col;g.fillText(s,VW/2,VH/2-14);
     if(sub){g.font='700 20px Fredoka,sans-serif';g.lineWidth=6;g.strokeText(sub,VW/2,VH/2+24);g.fillStyle='#fff';g.fillText(sub,VW/2,VH/2+24)}};
@@ -443,7 +443,7 @@ function publish(force){
   const now=performance.now();if(!force&&now-pubT<60)return;
   const me=G.pl[mySlot];
   const p={g:'kwpang',v:1,id:myId,n:myName,pl:1,j:joinTs,st:netSt,rd,
-    me:me&&netSt!=='lobby'&&netSt!=='ready'?{c:me.ch,x:r1(me.x),f:me.f,m:me.mv,l:me.lives,v:r1(me.inv),s:me.sh,a:me.alive?1:0,d:r1(me.dbl),k:r1(me.stk),h:shots.filter(h=>h.own).map(h=>[h.id,r1(h.x),r1(h.y),h.st?1:0]),pk:me.pk||[]}:null,
+    me:me&&netSt!=='lobby'&&netSt!=='ready'?{c:me.ch,x:r1(me.x),f:me.f,m:me.mv,l:me.lives,v:r1(me.inv),s:me.sh,a:me.alive?1:0,d:r1(me.dbl),u:me.mul,k:r1(me.stk),h:shots.filter(h=>h.own).map(h=>[h.id,r1(h.x),r1(h.y),h.st?1:0]),pk:me.pk||[]}:null,
     w:mySlot===0&&netSt!=='lobby'&&netSt!=='ready'?{lv:G.lv,sd:G.seed,ph:G.ph,t:r1(G.t),sc:G.score,fz:r1(G.frz),bn:G.bonus||0,bb:G.bb.map(b=>[b.id,r1(b.x),r1(b.y),r1(b.vx),r1(b.vy),b.s,b.c]),it:G.it.map(i=>[i.id,r1(i.x),r1(i.y),i.k,r1(i.t)]),hk:[...hits].slice(-12)}:null};
   let s=JSON.stringify(p);
   if(netKind==='claude'&&p.w&&new TextEncoder().encode(s).length>3900){p.w.bb=p.w.bb.map(a=>a.map(v=>typeof v==='number'?Math.round(v):v));p.w.hk=p.w.hk.slice(-4);s=JSON.stringify(p)}
@@ -471,10 +471,10 @@ function readWorld(w){
 function readMate(p,slot){
   const m=p&&p.me;const pl=G.pl[slot];if(!m||!pl)return;
   if(Number.isInteger(m.c)&&m.c>=0&&m.c<CH.length)pl.ch=m.c;
-  pl.x=num(m.x,0,VW,pl.x);pl.f=m.f===-1?-1:1;pl.mv=num(m.m,-1,1,0)|0;pl.lives=num(m.l,0,9,pl.lives)|0;pl.inv=num(m.v,0,9,0);pl.sh=m.s?1:0;pl.alive=!!m.a;pl.dbl=num(m.d,0,30,0);pl.stk=num(m.k,0,30,0);
+  pl.x=num(m.x,0,VW,pl.x);pl.f=m.f===-1?-1:1;pl.mv=num(m.m,-1,1,0)|0;pl.lives=num(m.l,0,9,pl.lives)|0;pl.inv=num(m.v,0,9,0);pl.sh=m.s?1:0;pl.alive=!!m.a;pl.dbl=num(m.d,0,30,0);pl.mul=m.u===4?4:2;pl.stk=num(m.k,0,30,0);
   // their harpoons: keep them as non-owned shots (drawn here, and used for hits when this tab is the host)
   for(let i=shots.length-1;i>=0;i--)if(!shots[i].own&&shots[i].pi===slot)shots.splice(i,1);
-  if(Array.isArray(m.h))for(const a of m.h.slice(0,2))if(Array.isArray(a)&&typeof a[0]==='string'&&!hits.has(a[0]))shots.push({id:a[0].slice(0,30),pi:slot,x:num(a[1],0,VW,0),y:num(a[2],0,FY,FY),st:a[3]?1:0,own:false});
+  if(Array.isArray(m.h))for(const a of m.h.slice(0,4))if(Array.isArray(a)&&typeof a[0]==='string'&&!hits.has(a[0]))shots.push({id:a[0].slice(0,30),pi:slot,x:num(a[1],0,VW,0),y:num(a[2],0,FY,FY),st:a[3]?1:0,own:false});
   if(mySlot===0&&Array.isArray(m.pk))for(const id of m.pk){const i=G.it.findIndex(it=>it.id===id);if(i>=0){const k=G.it[i].k;G.it.splice(i,1);if(k===3)G.frz=4;else if(k===4)for(const b of[...G.bb])if(b.s<3)split(b,slot)}}
 }
 let lastPh='';
