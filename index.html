@@ -44,12 +44,30 @@ main{max-width:1120px;margin:0 auto;padding:16px 20px 24px}
 footer{max-width:1120px;margin:0 auto;padding:8px 20px 32px;font-size:15px;color:var(--lilac)}
 footer a{font-weight:600}
 a:focus-visible{outline:3px solid var(--star);outline-offset:3px;border-radius:8px}
+.filters{margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.tags button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;border:0}
+.chips button{font-size:15px;min-height:38px;padding:4px 14px;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 2px var(--edge)}
+.chips button[aria-pressed=true]{background:var(--star);color:var(--bg);box-shadow:none}
+.count{margin:8px 0 0;font-size:14px;color:var(--lilac)}
+.tags button{font-size:13px;background:#efe6ff;color:#4d3c66;padding:2px 10px;min-height:26px}
+.tags button:hover{background:#ffd6ea}
+.tags button[aria-pressed=true]{background:var(--star);color:var(--bg)}
+.game[hidden]{display:none}
+.none{text-align:center;color:var(--lilac);font-size:18px;margin:24px 0}
+button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+
 /* phone: one game per screen, swipe sideways to pick */
 @media (max-width:720px){
   header{padding:18px 18px 4px}
   .logo{font-size:38px}
   .lead{font-size:16px}
   .how{display:none}
+  .filters{padding:0 18px;margin-bottom:10px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none}
+  .count{display:none}
   main{padding:12px 0 8px}
   .games{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 7vw 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .games::-webkit-scrollbar{display:none}
@@ -73,256 +91,279 @@ a:focus-visible{outline:3px solid var(--star);outline-offset:3px;border-radius:8
   </ul>
 </header>
 <main>
+  <nav class="filters" aria-label="Filtra per tag">
+    <div class="chips" id="chips"><button type="button" class="all" aria-pressed="true">Tutti</button><button type="button" data-tag="rompicapo" aria-pressed="false">Rompicapo</button><button type="button" data-tag="azione" aria-pressed="false">Azione</button><button type="button" data-tag="sparatutto" aria-pressed="false">Sparatutto</button><button type="button" data-tag="corse" aria-pressed="false">Corse</button><button type="button" data-tag="sport" aria-pressed="false">Sport</button><button type="button" data-tag="ritmo" aria-pressed="false">Ritmo</button><button type="button" data-tag="turni" aria-pressed="false">A turni</button><button type="button" data-tag="coop" aria-pressed="false">Cooperativo</button><button type="button" data-tag="bot" aria-pressed="false">Contro i bot</button><button type="button" data-tag="infiniti" aria-pressed="false">Livelli senza fine</button><button type="button" data-tag="due" aria-pressed="false">In 2</button><button type="button" data-tag="quattro" aria-pressed="false">Fino a 4</button><button type="button" data-tag="otto" aria-pressed="false">Fino a 8</button></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </nav>
   <ul class="games" id="games" aria-label="Giochi">
-    <li class="game" id="g-kwflag">
+    <li class="game" id="g-kwflag" data-tags="azione sparatutto bot otto">
       <a class="shot" href="kwflag/" tabindex="-1" aria-hidden="true"><img src="assets/kwflag.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Flag</span></h2>
         <p>Carri armati gommosi in un'arena di caramelle: ruba la bandiera, salta sulle rampe, raccogli le bandierine magiche. Ispirato a BZFlag.</p>
-        <ul class="tags"><li>2–8 in rete</li><li>bot</li><li>vista 2D e 2.5D</li><li>editor arene</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="sparatutto">Sparatutto</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="otto">Fino a 8</button></li></ul>
         <div class="play"><a class="go" href="kwflag/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwpop">
+    <li class="game" id="g-kwpop" data-tags="rompicapo due">
       <a class="shot" href="kwpop/" tabindex="-1" aria-hidden="true"><img src="assets/kwpop.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Pop</span></h2>
         <p>Mochi che cadono: gruppi da 4 come in Puyo, file da 3 come in Columns. In sfida le catene mandano nuvole all'avversario.</p>
-        <ul class="tags"><li>da solo</li><li>2 sullo stesso PC</li><li>sfida in rete</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="due">In 2</button></li></ul>
         <div class="play"><a class="go" href="kwpop/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwtrail">
+    <li class="game" id="g-kwtrail" data-tags="azione bot quattro">
       <a class="shot" href="kwtrail/" tabindex="-1" aria-hidden="true"><img src="assets/kwtrail.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Trail</span></h2>
         <p>Quattro dolcetti in pista lasciano un nastro dietro di sé: chi lo tocca è fuori. Resta l'ultimo in gioco, con uno scatto per le fughe.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwtrail/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwnova">
+    <li class="game" id="g-kwnova" data-tags="sparatutto coop infiniti quattro">
       <a class="shot" href="kwnova/" tabindex="-1" aria-hidden="true"><img src="assets/kwnova.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Nova</span></h2>
         <p>Una navicella con la faccina contro ondate in formazione, asteroidi caramella e corridoi stretti. Livelli sempre nuovi e un boss ogni dieci.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>2 sullo stesso PC</li><li>livelli generati</li><li>5 boss</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sparatutto">Sparatutto</button></li><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwnova/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwhockey">
+    <li class="game" id="g-kwhockey" data-tags="sport bot due">
       <a class="shot" href="kwhockey/" tabindex="-1" aria-hidden="true"><img src="assets/kwhockey.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Hockey</span></h2>
         <p>Air hockey con un dischetto al limone che sorride. Sfida il bot, un amico sullo stesso telefono o qualcuno in rete. Primo a 7 gol.</p>
-        <ul class="tags"><li>2 sullo stesso telefono</li><li>sfida in rete</li><li>bot a 3 livelli</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sport">Sport</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="due">In 2</button></li></ul>
         <div class="play"><a class="go" href="kwhockey/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwbomb">
+    <li class="game" id="g-kwbomb" data-tags="azione bot quattro">
       <a class="shot" href="kwbomb/" tabindex="-1" aria-hidden="true"><img src="assets/kwbomb.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Bomb</span></h2>
         <p>Bombette alla fragola in un labirinto di biscotti: apri la strada, raccogli le bolle con i bonus, resta in piedi per ultimo.</p>
-        <ul class="tags"><li>2–4 in rete</li><li>bot</li><li>2 sullo stesso PC</li><li>bonus</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwbomb/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwpang">
+    <li class="game" id="g-kwpang" data-tags="azione coop due">
       <a class="shot" href="kwpang/" tabindex="-1" aria-hidden="true"><img src="assets/kwpang.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Pang</span></h2>
         <p>Bolle di gelatina che rimbalzano: colpiscile con il nastro-arpione e si dividono in due più piccole, finché non scoppiano. Ispirato a Pang!</p>
-        <ul class="tags"><li>da solo</li><li>in due sullo stesso PC</li><li>in due in rete</li><li>regali</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="due">In 2</button></li></ul>
         <div class="play"><a class="go" href="kwpang/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwrace">
+    <li class="game" id="g-kwrace" data-tags="corse bot quattro">
       <a class="shot" href="kwrace/" tabindex="-1" aria-hidden="true"><img src="assets/kwrace.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Race</span></h2>
         <p>Auto di gelatina su un circuito generato a ogni gara, da dietro come nelle sale giochi o dall'alto. La colonna sonora elettronica nasce insieme alla pista.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li><li>due viste</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="corse">Corse</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwrace/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwmerge">
+    <li class="game" id="g-kwmerge" data-tags="rompicapo quattro">
       <a class="shot" href="kwmerge/" tabindex="-1" aria-hidden="true"><img src="assets/kwmerge.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Merge</span></h2>
         <p>I mochi cadono nel barattolo: due uguali si fondono in uno più grande, fino al Re Mochi. In sfida le fusioni grandi mandano sassolini.</p>
-        <ul class="tags"><li>da solo</li><li>2 sullo stesso PC</li><li>in due in rete</li><li>record</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwmerge/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwjump">
+    <li class="game" id="g-kwjump" data-tags="azione bot quattro">
       <a class="shot" href="kwjump/" tabindex="-1" aria-hidden="true"><img src="assets/kwjump.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Jump</span></h2>
         <p>Una torre di caramelle da scalare a salti: più corri, più salti in alto. Vince chi arriva per primo al piano 60.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li><li>fantasmi</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwjump/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwbeat">
+    <li class="game" id="g-kwbeat" data-tags="ritmo bot quattro">
       <a class="shot" href="kwbeat/" tabindex="-1" aria-hidden="true"><img src="assets/kwbeat.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Beat</span></h2>
         <p>Frecce che cadono a tempo con una canzone nuova a ogni round. Perfetto, Ottimo o Bene: le combo valgono di più.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li><li>ritmo</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="ritmo">Ritmo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwbeat/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwpool">
+    <li class="game" id="g-kwpool" data-tags="sport turni bot due">
       <a class="shot" href="kwpool/" tabindex="-1" aria-hidden="true"><img src="assets/kwpool.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Pool</span></h2>
         <p>Biliardo con le bilie mochi: Fragole contro Mirtilli, poi la Liquirizia. Si mira come con una fionda.</p>
-        <ul class="tags"><li>contro un bot</li><li>2 sullo stesso PC</li><li>in due in rete</li><li>a turni</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sport">Sport</button></li><li><button type="button" data-tag="turni">A turni</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="due">In 2</button></li></ul>
         <div class="play"><a class="go" href="kwpool/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwlob">
+    <li class="game" id="g-kwlob" data-tags="turni bot quattro">
       <a class="shot" href="kwlob/" tabindex="-1" aria-hidden="true"><img src="assets/kwlob.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Lob</span></h2>
         <p>Squadre di mochi su un'isola di zucchero: a turno razzi e granate, col vento che cambia. Ogni esplosione scava l'isola.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li><li>a turni</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="turni">A turni</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwlob/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwcook">
+    <li class="game" id="g-kwcook" data-tags="coop bot quattro">
       <a class="shot" href="kwcook/" tabindex="-1" aria-hidden="true"><img src="assets/kwcook.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Cook</span></h2>
         <p>Una cucina in squadra: taglia, cuoci, impiatta e servi onigiri e sushi prima che gli ordini scadano.</p>
-        <ul class="tags"><li>fino a 4 in rete</li><li>con un bot</li><li>2 sullo stesso PC</li><li>cooperativo</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwcook/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwblocks">
+    <li class="game" id="g-kwblocks" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwblocks/" tabindex="-1" aria-hidden="true"><img src="assets/kwblocks.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Blocks</span></h2>
         <p>Incastra i mochi nel vassoio: righe e colonne piene spariscono, i livelli non finiscono mai.</p>
-        <ul class="tags"><li>puzzle</li><li>sassolini</li><li>fino a 4 in rete</li><li>bot</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwblocks/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwtwo">
+    <li class="game" id="g-kwtwo" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwtwo/" tabindex="-1" aria-hidden="true"><img src="assets/kwtwo.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Two</span></h2>
         <p>Scorri i mochi sulla tavola: due uguali diventano uno più grande, fino al mochi obiettivo.</p>
-        <ul class="tags"><li>puzzle</li><li>livelli senza fine</li><li>fino a 4 in rete</li><li>bot</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwtwo/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwnono">
+    <li class="game" id="g-kwnono" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwnono/" tabindex="-1" aria-hidden="true"><img src="assets/kwnono.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Nono</span></h2>
         <p>Scopri disegni kawaii riempiendo le caselle giuste, solo con la logica.</p>
-        <ul class="tags"><li>logica</li><li>disegni</li><li>gara fino a 4</li><li>livelli senza fine</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwnono/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwflow">
+    <li class="game" id="g-kwflow" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwflow/" tabindex="-1" aria-hidden="true"><img src="assets/kwflow.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Flow</span></h2>
         <p>Unisci le coppie di mochi con nastri di caramella e riempi ogni casella.</p>
-        <ul class="tags"><li>rompicapo</li><li>livelli senza fine</li><li>gara fino a 4</li><li>bot</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwflow/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwsky">
+    <li class="game" id="g-kwsky" data-tags="sparatutto coop infiniti quattro">
       <a class="shot" href="kwsky/" tabindex="-1" aria-hidden="true"><img src="assets/kwsky.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Sky</span></h2>
         <p>Un mochi a razzo scoppia meduse di gelatina sopra una pianura di caramelle che corre verso l'orizzonte.</p>
-        <ul class="tags"><li>sparatutto</li><li>finto 3D</li><li>cooperativo fino a 4</li><li>senza fine</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sparatutto">Sparatutto</button></li><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwsky/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwblaster">
+    <li class="game" id="g-kwblaster" data-tags="sparatutto coop infiniti quattro">
       <a class="shot" href="kwblaster/" tabindex="-1" aria-hidden="true"><img src="assets/kwblaster.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Blaster</span></h2>
         <p>Fai scoppiare i robot di gomma dal carrello sui binari, ma lascia stare i mochi.</p>
-        <ul class="tags"><li>tiro a segno</li><li>cooperativo fino a 4</li><li>senza fine</li><li>2 sullo stesso PC</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sparatutto">Sparatutto</button></li><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwblaster/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwpairs">
+    <li class="game" id="g-kwpairs" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwpairs/" tabindex="-1" aria-hidden="true"><img src="assets/kwpairs.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Pairs</span></h2>
         <p>Tessere di caramella a strati: togli le coppie libere finché il tavolo è vuoto.</p>
-        <ul class="tags"><li>rompicapo</li><li>coppie</li><li>gara fino a 4</li><li>livelli senza fine</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwpairs/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwsoko">
+    <li class="game" id="g-kwsoko" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwsoko/" tabindex="-1" aria-hidden="true"><img src="assets/kwsoko.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Soko</span></h2>
         <p>Spingi le gelatine sui cuori: livelli sempre nuovi e sempre risolvibili.</p>
-        <ul class="tags"><li>rompicapo</li><li>da solo o in gara</li><li>livelli senza fine</li><li>bot</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwsoko/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwrun">
+    <li class="game" id="g-kwrun" data-tags="azione sparatutto coop bot infiniti quattro">
       <a class="shot" href="kwrun/" tabindex="-1" aria-hidden="true"><img src="assets/kwrun.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Run</span></h2>
         <p>Corri e salta in un mondo di dolci, fai scoppiare i nemici in coriandoli e batti la macchina dei dolci.</p>
-        <ul class="tags"><li>azione</li><li>cooperativo fino a 4</li><li>livelli senza fine</li><li>2 sullo stesso PC</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="azione">Azione</button></li><li><button type="button" data-tag="sparatutto">Sparatutto</button></li><li><button type="button" data-tag="coop">Cooperativo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwrun/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwtubes">
+    <li class="game" id="g-kwtubes" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwtubes/" tabindex="-1" aria-hidden="true"><img src="assets/kwtubes.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Tubes</span></h2>
         <p>Versa le gelatine da una provetta all'altra finché ogni colore sta tutto insieme.</p>
-        <ul class="tags"><li>rompicapo</li><li>provette</li><li>gara fino a 4</li><li>livelli senza fine</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwtubes/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwslide">
+    <li class="game" id="g-kwslide" data-tags="rompicapo bot infiniti quattro">
       <a class="shot" href="kwslide/" tabindex="-1" aria-hidden="true"><img src="assets/kwslide.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Slide</span></h2>
         <p>Fai scorrere i dolcetti e libera la macchinina rosa: livelli senza fine, con il par esatto.</p>
-        <ul class="tags"><li>rompicapo</li><li>par esatto</li><li>gara fino a 4</li><li>livelli senza fine</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="rompicapo">Rompicapo</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="infiniti">Livelli senza fine</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwslide/">Gioca</a></div>
       </div>
     </li>
-    <li class="game" id="g-kwgolf">
+    <li class="game" id="g-kwgolf" data-tags="sport bot quattro">
       <a class="shot" href="kwgolf/" tabindex="-1" aria-hidden="true"><img src="assets/kwgolf.webp" width="960" height="600" alt="" loading="lazy"></a>
       <div class="body">
         <h2>KW<span>Golf</span></h2>
         <p>Minigolf con le palline mochi: nove buche sempre nuove, tutti tirano insieme e vince chi fa meno colpi.</p>
-        <ul class="tags"><li>minigolf</li><li>fino a 4 in rete</li><li>bot</li><li>2 sullo stesso PC</li></ul>
+        <ul class="tags"><li><button type="button" data-tag="sport">Sport</button></li><li><button type="button" data-tag="bot">Contro i bot</button></li><li><button type="button" data-tag="quattro">Fino a 4</button></li></ul>
         <div class="play"><a class="go" href="kwgolf/">Gioca</a></div>
       </div>
     </li>
   </ul>
+  <p class="none" id="none" hidden>Nessun gioco ha tutti questi tag. Togline uno.</p>
   <ul class="dots" id="dots" aria-label="Scegli il gioco"></ul>
 </main>
 <footer>
   Fatto da Francesco Fullone con Claude · codice sorgente su <a href="https://github.com/fullo/kwgames">GitHub: fullo/kwgames</a> · licenza <a href="https://github.com/fullo/kwgames/blob/main/LICENSE">AGPL-3.0-only</a>
 </footer>
 <script>
-/* phone selector: dots follow the swipe, a tap on a dot scrolls to that game */
+/* tags: pick one or more, a game shows when it has all of them; the choice stays in the address (?tag=a,b) */
 {
-  const list=document.getElementById('games'),dots=document.getElementById('dots'),cards=[...list.children];
-  cards.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',c.querySelector('h2').textContent);b.onclick=()=>c.scrollIntoView({inline:'center',block:'nearest'});const li=document.createElement('li');li.append(b);dots.append(li)});
-  const set=i=>[...dots.querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
-  set(0);
-  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6)set(cards.indexOf(e.target))},{root:list,threshold:[.6]});
-  cards.forEach(c=>io.observe(c));
+  const list=document.getElementById('games'),cards=[...list.children],chips=document.getElementById('chips'),count=document.getElementById('count'),none=document.getElementById('none'),dots=document.getElementById('dots');
+  const sel=new Set((new URLSearchParams(location.search).get('tag')||'').split(',').filter(t=>chips.querySelector('[data-tag="'+t+'"]')));
+  let io=null;
+  function setDots(vis){
+    dots.replaceChildren();if(io)io.disconnect();
+    vis.forEach(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',c.querySelector('h2').textContent);b.onclick=()=>c.scrollIntoView({inline:'center',block:'nearest'});const li=document.createElement('li');li.append(b);dots.append(li)});
+    const set=i=>[...dots.querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));set(0);
+    io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6)set(vis.indexOf(e.target))},{root:list,threshold:[.6]});
+    vis.forEach(c=>io.observe(c));
+  }
+  function apply(){
+    const vis=[];
+    for(const c of cards){const t=c.dataset.tags.split(' ');const ok=[...sel].every(x=>t.includes(x));c.hidden=!ok;if(ok)vis.push(c)}
+    chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tag?sel.has(b.dataset.tag):sel.size===0)));
+    document.querySelectorAll('.tags button').forEach(b=>b.setAttribute('aria-pressed',String(sel.has(b.dataset.tag))));
+    count.textContent=sel.size?(vis.length===1?'1 gioco':vis.length+' giochi')+' su '+cards.length:cards.length+' giochi';
+    none.hidden=vis.length>0;setDots(vis);list.scrollLeft=0;
+    const on=chips.querySelector('[data-tag][aria-pressed=true]');if(on&&chips.scrollWidth>chips.clientWidth)chips.scrollLeft=on.offsetLeft-chips.offsetLeft-12;
+    const q=sel.size?'?tag='+[...sel].join(','):location.pathname;try{history.replaceState(null,'',q+location.hash)}catch(e){}
+  }
+  function toggle(t){if(!t){sel.clear()}else if(sel.has(t))sel.delete(t);else sel.add(t);apply()}
+  chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggle(b.dataset.tag||null)});
+  list.addEventListener('click',e=>{const b=e.target.closest('.tags button');if(b){toggle(b.dataset.tag);document.querySelector('.filters').scrollIntoView({block:'nearest'})}});
+  apply();
 }
 </script>
 </body>
