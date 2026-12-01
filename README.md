@@ -12,6 +12,8 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 
 **Home:** https://fullo.github.io/kwgames/
 
+**Manuale:** come scaricare un gioco o farne un artefatto nel proprio account Claude, in [`manuale.html`](manuale.html) (https://fullo.github.io/kwgames/manuale.html).
+
 | Gioco | Cartella | Cosa è |
 |---|---|---|
 | KWFlag | [`kwflag/`](kwflag/) | Carri armati in stile BZFlag: cattura la bandiera, rampe, bandierine magiche, vista 2D e 2.5D, editor delle arene |
