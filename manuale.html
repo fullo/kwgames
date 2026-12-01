@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<!-- kwGames — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
+     (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Come tenere un gioco · kwGames</title>
+<meta name="description" content="Come scaricare un gioco kwGames (un solo file HTML) e come farne un artefatto nel proprio account Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b1846;--ink:#fff6fb;--pink:#ff8cc0;--star:#ffd84a;--lilac:#d9c8ff;--deep:#3d2563;--edge:#4a2e75;--mint:#c4f5df}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Fredoka,ui-rounded,system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(rgba(217,200,255,.08) 5px,transparent 6px);background-size:44px 44px}
+a{color:var(--star)}
+a:focus-visible{outline:3px solid var(--star);outline-offset:3px;border-radius:8px}
+header,main,footer{max-width:820px;margin:0 auto;padding-left:20px;padding-right:20px}
+header{padding-top:28px}
+.back{font-weight:600;font-size:15px;text-decoration:none}
+.logo{font-weight:700;font-size:40px;letter-spacing:-.03em;line-height:1.05;margin:10px 0 0}
+.logo span{color:var(--pink)}
+.lead{margin:12px 0 0;color:#efe6ff;text-wrap:pretty}
+nav.toc{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{background:var(--deep);border-radius:999px;padding:4px 14px;font-size:15px;font-weight:600;text-decoration:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--edge)}
+section{background:var(--ink);color:var(--bg);border-radius:26px;border:4px solid var(--pink);box-shadow:0 8px 0 rgba(0,0,0,.25);padding:20px 24px 22px;margin:26px 0}
+section:nth-of-type(2){border-color:#6fe0b0}section:nth-of-type(3){border-color:var(--star)}section:nth-of-type(4){border-color:#7cc8ff}
+section a{color:#b8327a;font-weight:600}
+h2{margin:0 0 8px;font-size:28px;line-height:1.1}
+h3{margin:18px 0 4px;font-size:20px}
+p,li{color:#4d3c66;text-wrap:pretty}
+p{margin:8px 0}
+ol,ul{margin:8px 0;padding-left:1.4em}
+li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#efe6ff;color:#4d3c66;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.prompt{background:#efe6ff;border-radius:16px;padding:12px 16px;margin:10px 0;color:#2b1846;font-weight:600}
+.note{background:#fff0c2;border-radius:16px;padding:10px 16px;margin:12px 0;color:#4d3c66}
+.dl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dl li{margin:0}
+.dl a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:var(--pink);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 3px 0 #d1609a}
+.dl a:active{transform:translateY(2px);box-shadow:0 1px 0 #d1609a}
+footer{padding-top:4px;padding-bottom:32px;font-size:15px;color:var(--lilac)}
+footer a{font-weight:600}
+@media (max-width:720px){
+  header,main,footer{padding-left:16px;padding-right:16px}
+  .logo{font-size:32px}
+  section{padding:16px 16px 18px;border-radius:20px}
+  h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="./">← Tutti i giochi</a>
+  <h1 class="logo">Come tenere un gioco <span>tutto tuo</span></h1>
+  <p class="lead">Ogni gioco kwGames è un solo file HTML. Puoi scaricarlo e aprirlo sul tuo computer, oppure caricarlo in Claude e farne un artefatto nel tuo account: così lo ritrovi tra i tuoi artefatti e puoi giocarci in rete con chi vuoi.</p>
+  <nav class="toc" aria-label="In questa pagina">
+    <a href="#scarica">1. Scaricare</a><a href="#artefatto">2. Farne un artefatto</a><a href="#rete">3. Giocare in rete</a><a href="#problemi">Se qualcosa non va</a>
+  </nav>
+</header>
+<main>
+  <section id="scarica" aria-labelledby="h-scarica">
+    <h2 id="h-scarica">1. Scaricare un gioco</h2>
+    <p>Il modo più semplice: premi il nome del gioco qui sotto e il browser salva il file, già con il nome giusto (per esempio <code>kwpop.html</code>).</p>
+    <ul class="dl" aria-label="Scarica un gioco">
+      <li><a href="kwflag/index.html" download="kwflag.html">KWFlag</a></li>
+      <li><a href="kwpop/index.html" download="kwpop.html">KWPop</a></li>
+      <li><a href="kwtrail/index.html" download="kwtrail.html">KWTrail</a></li>
+      <li><a href="kwnova/index.html" download="kwnova.html">KWNova</a></li>
+      <li><a href="kwhockey/index.html" download="kwhockey.html">KWHockey</a></li>
+      <li><a href="kwbomb/index.html" download="kwbomb.html">KWBomb</a></li>
+      <li><a href="kwpang/index.html" download="kwpang.html">KWPang</a></li>
+      <li><a href="kwrace/index.html" download="kwrace.html">KWRace</a></li>
+      <li><a href="kwmerge/index.html" download="kwmerge.html">KWMerge</a></li>
+      <li><a href="kwjump/index.html" download="kwjump.html">KWJump</a></li>
+      <li><a href="kwbeat/index.html" download="kwbeat.html">KWBeat</a></li>
+      <li><a href="kwpool/index.html" download="kwpool.html">KWPool</a></li>
+      <li><a href="kwlob/index.html" download="kwlob.html">KWLob</a></li>
+      <li><a href="kwcook/index.html" download="kwcook.html">KWCook</a></li>
+      <li><a href="kwblocks/index.html" download="kwblocks.html">KWBlocks</a></li>
+      <li><a href="kwtwo/index.html" download="kwtwo.html">KWTwo</a></li>
+      <li><a href="kwnono/index.html" download="kwnono.html">KWNono</a></li>
+      <li><a href="kwflow/index.html" download="kwflow.html">KWFlow</a></li>
+      <li><a href="kwsky/index.html" download="kwsky.html">KWSky</a></li>
+      <li><a href="kwblaster/index.html" download="kwblaster.html">KWBlaster</a></li>
+      <li><a href="kwpairs/index.html" download="kwpairs.html">KWPairs</a></li>
+      <li><a href="kwsoko/index.html" download="kwsoko.html">KWSoko</a></li>
+      <li><a href="kwrun/index.html" download="kwrun.html">KWRun</a></li>
+      <li><a href="kwtubes/index.html" download="kwtubes.html">KWTubes</a></li>
+      <li><a href="kwslide/index.html" download="kwslide.html">KWSlide</a></li>
+      <li><a href="kwgolf/index.html" download="kwgolf.html">KWGolf</a></li>
+    </ul>
+    <h3>Dal repository GitHub</h3>
+    <p>Se preferisci prenderlo dalla fonte, ogni gioco sta nella sua cartella del repository <a href="https://github.com/fullo/kwgames">fullo/kwgames</a>, nel file <code>index.html</code>.</p>
+    <ol>
+      <li>Apri la cartella del gioco, per esempio <a href="https://github.com/fullo/kwgames/tree/main/kwpop"><code>kwpop/</code></a>, e poi il file <code>index.html</code>.</li>
+      <li>Usa il pulsante per scaricare il file grezzo (<i>Download raw file</i>, l'icona con la freccia in alto a destra sopra il codice).</li>
+      <li>Rinomina il file con il nome del gioco, per esempio da <code>index.html</code> a <code>kwpop.html</code>: tutti i giochi si chiamano <code>index.html</code> ed è facile confonderli.</li>
+    </ol>
+    <p>Vuoi tutti i giochi insieme? Dalla pagina del repository, il pulsante verde <i>Code</i> offre <i>Download ZIP</i>.</p>
+    <p>Il file scaricato si apre con un doppio clic, in qualsiasi browser. Da soli e in due sullo stesso schermo si gioca subito; per il gioco in rete leggi il <a href="#rete">punto 3</a>.</p>
+  </section>
+
+  <section id="artefatto" aria-labelledby="h-artefatto">
+    <h2 id="h-artefatto">2. Farne un artefatto in Claude</h2>
+    <p>Un artefatto è una pagina che Claude pubblica nel tuo account su claude.ai. Il gioco gira lì dentro, lo ritrovi quando vuoi e puoi condividerlo.</p>
+    <ol>
+      <li>Accedi a <a href="https://claude.ai">claude.ai</a> e apri una nuova chat.</li>
+      <li>Allega il file del gioco che hai scaricato (per esempio <code>kwpop.html</code>), come faresti con qualsiasi altro documento.</li>
+      <li>Scrivi una richiesta come questa:
+        <div class="prompt">Pubblica questo file come artefatto così com'è, senza modificarlo. È un gioco: abilita la stanza condivisa (capability <code>room</code>) per giocare in rete con chi apre l'artefatto.</div>
+      </li>
+      <li>Claude ti risponde con il link all'artefatto. Aprilo e gioca.</li>
+    </ol>
+    <p class="note">Le voci dei menu di claude.ai cambiano nel tempo e dipendono dal tuo piano: se non trovi un pulsante, chiedi direttamente a Claude nella chat come allegare un file o come condividere un artefatto.</p>
+    <h3>Perché «senza modificarlo»?</h3>
+    <p>Il file è già pronto per funzionare come artefatto. Se Claude lo riscrive o lo «sistema», il gioco potrebbe cambiare o smettere di funzionare. Se lo vuoi davvero modificare (altri colori, regole diverse), chiedilo dopo, in un secondo messaggio.</p>
+  </section>
+
+  <section id="rete" aria-labelledby="h-rete">
+    <h2 id="h-rete">3. Giocare in rete</h2>
+    <p>I giochi scelgono da soli come collegarsi, a seconda di dove li apri.</p>
+    <ul>
+      <li><b>Come artefatto in Claude:</b> la partita passa per la stanza condivisa dell'artefatto. Un artefatto nuovo è privato: perché altri possano entrare, condividilo dal tuo account e manda loro il link. Poi uno crea l'arena e gli altri entrano con il codice arena.</li>
+      <li><b>Dal sito</b> (<a href="https://fullo.github.io/kwgames/">fullo.github.io/kwgames</a>): i browser si trovano da soli e si parlano direttamente. Basta mandare il codice arena, o il link alla partita.</li>
+      <li><b>Dal file scaricato:</b> con il doppio clic si gioca da soli o in due sullo stesso schermo, ma non in rete, perché il browser non lascia caricare <code>trystero.js</code> (il pezzo che collega i giocatori) da un file sul disco. Se te la cavi con il terminale, scarica lo ZIP completo, entra nella cartella estratta, avvia un piccolo server con <code>python3 -m http.server</code> e apri <code>http://localhost:8000</code>.</li>
+    </ul>
+  </section>
+
+  <section id="problemi" aria-labelledby="h-problemi">
+    <h2 id="h-problemi">Se qualcosa non va</h2>
+    <ul>
+      <li><b>Claude ha riscritto il gioco invece di pubblicarlo.</b> Riprova in una chat nuova e ripeti che deve pubblicare il file così com'è.</li>
+      <li><b>Nell'artefatto il gioco in rete non parte.</b> Chiedi a Claude di ripubblicare lo stesso artefatto con la stanza condivisa (<code>room</code>) abilitata.</li>
+      <li><b>Gli amici non riescono ad aprire il link.</b> Controlla di aver condiviso l'artefatto: finché è privato lo vedi solo tu.</li>
+      <li><b>Il gioco scaricato non si collega in rete.</b> È normale se lo apri con il doppio clic: gioca dal sito o come artefatto, oppure usa il piccolo server descritto al <a href="#rete">punto 3</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <a href="./">← Torna ai giochi</a> · codice sorgente su <a href="https://github.com/fullo/kwgames">GitHub: fullo/kwgames</a> · licenza <a href="https://github.com/fullo/kwgames/blob/main/LICENSE">AGPL-3.0-only</a>
+</footer>
+</body>
+</html>
