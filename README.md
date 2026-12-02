@@ -32,6 +32,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWLob | [`kwlob/`](kwlob/) | Artiglieria a turni su un'isola che si sbriciola, da 2 a 4 squadre |
 | KWCook | [`kwcook/`](kwcook/) | Cucina cooperativa: taglia, cuoci, impiatta e servi |
 | KWBlocks | [`kwblocks/`](kwblocks/) | Pezzi da incastrare su un vassoio 10×10, livelli senza fine e sfida a sassolini fino a 4 |
+| KWGem | [`kwgem/`](kwgem/) | Colonne di tre gemme che cadono: tre dello stesso colore in fila spariscono, catene, stelle e sfida a sassolini fino a 4 |
 | KWTwo | [`kwtwo/`](kwtwo/) | Mochi da far scorrere e fondere su una tavola 4×4 e 5×5, livelli senza fine e sfida a sassi |
 | KWNono | [`kwnono/`](kwnono/) | Nonogram con disegni kawaii generati, sempre risolvibili con la sola logica, gara fino a 4 |
 | KWFlow | [`kwflow/`](kwflow/) | Coppie di mochi da unire con nastri senza incroci, livelli generati senza fine, gara fino a 4 |
