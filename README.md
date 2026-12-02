@@ -4,7 +4,7 @@ Giochini kawaii per il browser, uno per cartella, ognuno in un solo file HTML.
 
 Ogni gioco si può giocare in tre modi:
 
-- da soli, contro i bot o per il record (KWPop, KWNova, KWPang e KWMerge non hanno bot: si gioca per il punteggio);
+- da soli, contro i bot o per il record (KWPop, KWNova, KWPang, KWMerge e KWBrick non hanno bot: si gioca per il punteggio);
 - in due sullo stesso schermo;
 - in rete con un codice arena.
 
@@ -23,6 +23,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWHockey | [`kwhockey/`](kwhockey/) | Air hockey, anche in due sullo stesso telefono |
 | KWBomb | [`kwbomb/`](kwbomb/) | Bombette in un labirinto, alla Bomberman, da 2 a 4 giocatori |
 | KWPang | [`kwpang/`](kwpang/) | Bolle che si dividono e un nastro-arpione, alla Pang!, da soli o in due insieme |
+| KWBrick | [`kwbrick/`](kwbrick/) | Rompimattoni di dolcetti con capsule e livelli generati senza fine, fino a 4 nella stessa squadra |
 | KWRace | [`kwrace/`](kwrace/) | Corse su circuiti generati, vista da dietro o dall'alto, musica elettronica generata, fino a 4 |
 | KWMerge | [`kwmerge/`](kwmerge/) | Mochi che cadono in un barattolo e si fondono, con sfida a sassolini |
 | KWJump | [`kwjump/`](kwjump/) | Gara di salti su una torre di caramelle, fino a 4 |
