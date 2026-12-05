@@ -5,6 +5,16 @@
 <!-- KWCook — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWCook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -721,7 +731,9 @@ document.addEventListener('visibilitychange',()=>{
   if(!h&&mode==='net'&&arena)joinTs=Date.now();
   publish(true);
 });
-addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode&&navigator.onLine!==false)enterNet(c)});
+/* without network the arena cannot work: back to the menu, where «in rete» is hidden until the device reconnects */
+addEventListener('offline',()=>{const b=document.getElementById('nback');if(mode==='net'&&ovKind==='lobby'&&b)b.click()});
 
 /* ---------- overlay ---------- */
 function card(html){$('card').innerHTML=html;$('ov').hidden=false}
@@ -729,7 +741,7 @@ function on(id,f){const e=$(id);if(e)e.onclick=ev=>{ev.currentTarget.blur();audi
 function showOv(kind){
   ovKind=kind;
   if(kind==='title'){
-    card('<h2>KW<span>Cook</span></h2><p>'+GAME.blurb+'</p><div class="modes"><button class="go" id="m1">'+GAME.soloLabel+'</button>'+(GAME.local?'<button class="alt" id="m2">'+(GAME.localLabel||'Due sullo stesso PC')+'</button>':'')+'<button class="alt" id="m3">'+(GAME.netLabel||'Sfida in rete')+'</button></div><small>'+GAME.hint+'</small>');
+    card('<h2>KW<span>Cook</span></h2><p>'+GAME.blurb+'</p><div class="modes"><button class="go" id="m1">'+GAME.soloLabel+'</button>'+(GAME.local?'<button class="alt" id="m2">'+(GAME.localLabel||'Due sullo stesso PC')+'</button>':'')+'<button class="alt" id="m3" data-net>'+(GAME.netLabel||'Sfida in rete')+'</button></div><p class="kw-offnote">Sei senza rete: la sfida in rete torna appena il dispositivo si ricollega.</p><small>'+GAME.hint+'</small>');
     on('m1',startSolo);on('m2',startLocal);on('m3',()=>enterNet());
   }else if(kind==='pause'){card('<h2>Pausa</h2><p>'+GAME.pauseText+'</p><button class="go" id="go">Riprendi</button>');on('go',togglePause)}
   else if(kind==='over'||kind==='netend'){
@@ -851,7 +863,7 @@ function sfx(k,a){
 
 /* ---------- start ---------- */
 setMus();setMute();fit();setPz();
-if(hashCode())enterNet(hashCode());else showOv('title');
+if(hashCode()&&navigator.onLine!==false)enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 window.__kg={get M(){return M},GAME,get mode(){return mode},myId,players,isHost,get localIds(){return localIds},startSolo,startLocal};
 }

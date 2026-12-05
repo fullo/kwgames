@@ -14,6 +14,8 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 
 **Manuale:** come scaricare un gioco o farne un artefatto nel proprio account Claude, in [`manuale.html`](manuale.html) (https://fullo.github.io/kwgames/manuale.html).
 
+**Da telefono, anche senza rete:** il sito è un'app installabile (PWA). Su Android con Chrome si sceglie «Installa app» dal menu ⋮ (o si tocca «Installa» nell'invito della home); su iPhone con Safari si tocca Condividi e poi «Aggiungi alla schermata Home». Alla prima apertura l'app conserva sul telefono la home e tutti i giochi, poi funziona senza connessione: senza rete i giochi nascondono il gioco in rete e lo riattivano quando il telefono si ricollega. Quando il telefono è in rete l'app controlla se c'è una versione nuova e, se c'è, chiede se aggiornare. Dettagli nel [manuale](manuale.html#installa).
+
 | Gioco | Cartella | Cosa è |
 |---|---|---|
 | KWFlag | [`kwflag/`](kwflag/) | Carri armati in stile BZFlag: cattura la bandiera, rampe, bandierine magiche, vista 2D e 2.5D, editor delle arene |
@@ -51,6 +53,14 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 I giochi da KWMerge in poi nascono da un impianto comune in [`tools/kwgen/`](tools/kwgen/): un modello HTML con lobby, rete e musica, più due file per gioco. Gli `index.html` di questi giochi si rigenerano con `python3 tools/kwgen/gen.py --all`.
 
 In rete, se chi ha creato l'arena mette la scheda in secondo piano, un altro giocatore prende il suo posto e la partita continua.
+
+## App installabile e gioco senza rete
+
+- `manifest.webmanifest` e le icone in `assets/icon-*.png` rendono il sito installabile (le icone si ridisegnano con `python3 tools/icons.py assets`).
+- `sw.js` è lo script di servizio (service worker): conserva sul dispositivo i file elencati e la versione. Elenco e versione li scrive `python3 tools/pwa.py`, che mette anche nell'`<head>` di ogni pagina il blocco `<!-- kwpwa -->` (manifest, icona, controllo della rete, `pwa.js`).
+- `tools/kwgen/gen.py` lancia `tools/pwa.py` alla fine, e la GitHub Action `pwa` lo rilancia dopo ogni push su `main`: un gioco nuovo in una cartella con `index.html` entra da solo nell'elenco.
+- `pwa.js` registra lo script di servizio, controlla gli aggiornamenti quando il dispositivo è in rete e chiede se aggiornare; nella home propone di installare l'app.
+- Senza rete la pagina riceve la classe `kw-off`: ogni elemento con l'attributo `data-net` (il pulsante del gioco in rete) sparisce e ogni elemento con la classe `kw-offnote` compare.
 
 ## Link a una partita
 

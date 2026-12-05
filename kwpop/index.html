@@ -5,6 +5,16 @@
 <!-- KWPop — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWPop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -574,7 +584,7 @@ function on(id,f){const e=$(id);if(e)e.onclick=ev=>{ev.currentTarget.blur();audi
 function showOv(kind){
   ovKind=kind;
   if(kind==='title'){
-    card('<h2>KW<span>Pop</span></h2><p>Mochi che cadono. Gruppi da 4 come in Puyo, file da 3 come in Columns: scegli tu come farli scoppiare.</p><div class="modes"><button class="go" id="m1">Gioca da solo</button><button class="alt" id="m2">Due sullo stesso PC</button><button class="alt" id="m3">Sfida in rete</button></div><small>Invio per giocare da solo · sul telefono tocca per ruotare, trascina per muovere</small>');
+    card('<h2>KW<span>Pop</span></h2><p>Mochi che cadono. Gruppi da 4 come in Puyo, file da 3 come in Columns: scegli tu come farli scoppiare.</p><div class="modes"><button class="go" id="m1">Gioca da solo</button><button class="alt" id="m2">Due sullo stesso PC</button><button class="alt" id="m3" data-net>Sfida in rete</button></div><p class="kw-offnote">Sei senza rete: la sfida in rete torna appena il dispositivo si ricollega.</p><small>Invio per giocare da solo · sul telefono tocca per ruotare, trascina per muovere</small>');
     on('m1',startSolo);on('m2',startLocal);on('m3',()=>enterNet());
   }else if(kind==='pause'){card('<h2>Pausa</h2><p>I mochi ti aspettano, fanno un pisolino.</p><button class="go" id="go">Riprendi</button>');on('go',togglePause)}
   else if(kind==='over'){
@@ -636,7 +646,9 @@ function renderLobby(){
   if(sig!==arwSig){arwSig=sig;const box=$('arw');box.replaceChildren();if(ws.length){const h=document.createElement('p');h.textContent='Arene in attesa di un avversario';box.append(h);for(const c of ws){const b=document.createElement('button');b.className='alt';b.textContent='Entra in '+c.toUpperCase();b.onclick=e=>{e.currentTarget.blur();joinArena(c)};box.append(b)}}}
 }
 setInterval(netTick,100);
-addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode&&navigator.onLine!==false)enterNet(c)});
+/* without network the arena cannot work: back to the menu, where «in rete» is hidden until the device reconnects */
+addEventListener('offline',()=>{const b=document.getElementById('nback');if(mode==='net'&&ovKind==='lobby'&&b)b.click()});
 
 /* ---------- input ---------- */
 const KM={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowDown:'D',s:'D',S:'D',ArrowUp:'CW',x:'CW',X:'CW',w:'CW',W:'CW',z:'CCW',Z:'CCW',q:'CCW',Q:'CCW',' ':'HD',p:'P',P:'P',Escape:'P',Enter:'GO'};
@@ -769,7 +781,7 @@ function icon(){
 const demo=newBoard(7),blankMe=newBoard(1),blankOpp=newBoard(1);blankOpp.remote=true;blankOpp.name='Avversario';
 {const h=[3,5,2,4,6,3];for(let x=0;x<COLS;x++)for(let k=0;k<h[x];k++){const y=ROWS-1-k;demo.grid[y][x]={c:(x*2+k*3+(k>2?1:0))%5,vy:y,v:0,sq:0,seed:Math.random()*4}}demo.next=[{k:'duo',c:[0,3]},{k:'trio',c:[1,2,4]}]}
 setMus();setMute();fit();setPz();
-if(hashCode())enterNet(hashCode());else showOv('title');
+if(hashCode()&&navigator.onLine!==false)enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 }
 </script>

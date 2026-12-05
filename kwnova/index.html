@@ -5,6 +5,16 @@
 <!-- KWNova — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Parte di kwGames: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWNova</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,7 +121,8 @@ body.net #mpause,body.net #pauseb{display:none}
         <p>Bolle potenziamento: colpo doppio, triplo e a ventaglio, cadenza, motori, amici che sparano con te, colpi perforanti, scudo e pioggia di stelle. Se ti colpiscono perdi l'ultimo potenziamento preso; a fine partita si perdono tutti.</p>
       </details>
       <button id="play" class="big" type="submit">Gioca da solo</button>
-      <div class="modes"><button id="play2" class="alt" type="button">In due sullo stesso PC</button><button id="playnet" class="alt" type="button">In rete</button></div>
+      <div class="modes"><button id="play2" class="alt" type="button">In due sullo stesso PC</button><button id="playnet" class="alt" type="button" data-net>In rete</button></div>
+      <p class="kw-offnote hint">Sei senza rete: il gioco in rete torna appena il dispositivo si ricollega.</p>
       <p class="hint">In due: chi usa WASD spara con Spazio, chi usa le frecce spara con Invio.</p>
     </form>
   </section>
@@ -1416,7 +1427,9 @@ function renderLobby(){
   const who = $('who'), sig = JSON.stringify(ps.map(p => [p.presence.id, p.presence.n, p.presence.rdy, p.presence.hue]));
   if (who.dataset.sig !== sig){ who.dataset.sig = sig; who.replaceChildren(); ps.forEach((p, i) => { const li = document.createElement('li'), d = document.createElement('i'); d.style.background = HUES[num(p.presence.hue, 0, 7, 0) | 0][0]; const s = document.createElement('span'); s.textContent = (cleanName(p.presence.n) || 'Mochi') + (p.presence.id === myId ? ' (tu)' : '') + (i === 0 ? ' · ospita' : '') + (p.presence.rdy === 1 ? ' · pronto' : ''); li.append(d, s); who.append(li); }); }
 }
-addEventListener('hashchange', () => { const c = hashCode(); if (c && c !== arenaCode) enterNet(c); });
+addEventListener('hashchange', () => { const c = hashCode(); if (c && c !== arenaCode && navigator.onLine !== false) enterNet(c); });
+/* without network the arena cannot work: back to the menu, where «In rete» is hidden until the device reconnects */
+addEventListener('offline', () => { const l = $('lobby'); if (l && !l.hidden) toMenu(); });
 
 /* ---------- main loop ---------- */
 let last = performance.now(), timeScale = 1;
@@ -1497,7 +1510,7 @@ function toggleMusic(){ audioInit(); musicOn = !musicOn; store.set('kn.music', m
 $('musb').onclick = toggleMusic;
 setBtn($('sfxb'), sfxOn, 'Suoni sì', 'Suoni no'); setBtn($('musb'), musicOn, 'Musica sì', 'Musica no');
 refreshBest(); resize(); requestAnimationFrame(frame);
-if (hashCode()) enterNet(hashCode());
+if (hashCode() && navigator.onLine !== false) enterNet(hashCode());
 window.__kn = { get G(){ return G; }, get LV(){ return LV; }, get state(){ return state; }, get ships(){ return ships; }, get EN(){ return EN; }, jump(L){ if (!G) startSolo(); G.L = L - 1; beginWarp(); }, give(k){ for (const s of ships) if (s.ctl >= 0){ s.ups.push(k); syncDrones(s); } }, god(){ G.god = 1; }, set speed(v){ timeScale = v; }, start:startSolo, local:startLocal, net:enterNet, ready(){ myRdy = 1; publish(true); } };
 
 </script>
