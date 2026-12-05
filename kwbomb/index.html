@@ -130,7 +130,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
         <li>Nelle bolle: <b>💣</b> una bomba in più, <b>🔥</b> fiammata più lunga, <b>👟</b> più veloce.</li>
         <li>Dopo 2 minuti il round finisce pari.</li>
         <li>Due sullo stesso PC: <b>sinistra</b> WASD e Spazio; <b>destra</b> frecce e Invio.</li>
-        <li>In rete: fino a 4 persone nella stessa arena; i posti liberi li prendono i bot, se li vuole chi ha creato l'arena.</li>
+        <li>In rete: fino a 4 persone nella stessa arena; chi l'ha creata avvia la partita, i posti liberi li prendono i bot se li vuole.</li>
       </ul>
     </details>
   </aside>
@@ -581,6 +581,9 @@ function applyRemote(e,seen){
     for(const q of P.values())if(q.kind!=='remote'&&cellOf(q)===c)q.pass.add(c);
   }
 }
+// who created the arena (the host) can start whenever at least one other person is there: everyone present plays, up to 4
+function canHostStart(){return mode==='net'&&!!arena&&isHost()&&(M.ph==='lobby'||M.ph==='over')&&players().length>=2}
+function hostStart(){if(!canHostStart())return;rdySince=0;myRdy=0;dStartMatch(players().slice(0,4).map(p=>p.presence.id))}
 function netTick(){
   if(mode!=='net'||!arena)return;
   const ps=players(),host=ps[0];
@@ -622,9 +625,10 @@ function showOv(kind){
     $('fm').textContent=M.sl.map(id=>nameOf(id)+' '+(M.sc[id]||0)).join(' · ');
     on('go',mode==='local'?startLocal:startSolo);on('mn',toTitle);
   }else if(kind==='lobby'){
-    card('<h2>Sfida in rete</h2><p class="code">Arena<b id="ncode">…</b></p><div class="row"><button class="alt" id="ncopy">Copia link</button><button class="alt" id="nnew">Nuova arena</button></div><label class="fld">Il tuo nome<input id="nname" maxlength="16" autocomplete="off" spellcheck="false"></label><ul class="who" id="who"></ul><p class="st" id="nst" aria-live="polite">Mi collego…</p><div class="modes"><button class="go" id="nready">Sono pronto</button><button class="alt" id="nbots">Bot: sì</button></div><div class="row"><input id="njoin" placeholder="codice arena" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Codice arena"><button class="alt" id="njb">Entra</button></div><button class="lnk" id="nback">Torna al menu</button>');
+    card('<h2>Sfida in rete</h2><p class="code">Arena<b id="ncode">…</b></p><div class="row"><button class="alt" id="ncopy">Copia link</button><button class="alt" id="nnew">Nuova arena</button></div><label class="fld">Il tuo nome<input id="nname" maxlength="16" autocomplete="off" spellcheck="false"></label><ul class="who" id="who"></ul><p class="st" id="nst" aria-live="polite">Mi collego…</p><div class="modes"><button class="go" id="nstart" hidden>Avvia la partita</button><button class="go" id="nready">Sono pronto</button><button class="alt" id="nbots">Bot: sì</button></div><div class="row"><input id="njoin" placeholder="codice arena" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Codice arena"><button class="alt" id="njb">Entra</button></div><button class="lnk" id="nback">Torna al menu</button>');
     const ni=$('nname');ni.value=myName;ni.oninput=()=>{const v=[...ni.value].filter(ch=>{const c=ch.codePointAt(0);return c>=32&&!(c>=127&&c<=159)&&!(c>=0x200b&&c<=0x200f)&&!(c>=0x2028&&c<=0x202e)&&!(c>=0x2060&&c<=0x206f)&&c!==0xfeff}).join('').slice(0,16);myName=v.trim()||'Mochi';store.set('kwbomb-name',myName)};
     on('ncopy',copyLink);on('nnew',()=>joinArena(newCode()));
+    on('nstart',hostStart);
     on('nready',()=>{if(!arena)return;myRdy=myRdy===M.mt+1?0:M.mt+1;publish(true);renderLobby()});
     on('nbots',()=>{if(!isHost())return;botsPref=!botsPref;store.set('kwbomb-bots',botsPref);M.bo=botsPref?1:0;publish(true);renderLobby()});
     on('njb',()=>joinArena($('njoin').value));$('njoin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();joinArena($('njoin').value)}};
@@ -658,10 +662,12 @@ function renderLobby(){
   else if(!arena)msg='Entro nell\'arena…';
   else if(busy)msg=M.sl.includes(myId)?'Partita in corso: chiudi questa scheda per tornare in gioco.':'Partita in corso: guardi, e alla prossima entri anche tu.';
   else if(ps.length<2)msg='Aspetti almeno un\'altra persona: mandale il codice o il link.';
-  else{const nr=ps.filter(p=>p.presence.rdy===M.mt+1).length;msg=nr<2?'Si parte quando almeno due sono pronti.':nr>=Math.min(4,ps.length)?'Si parte!':'Si parte tra poco con chi è pronto ('+nr+').'}
+  else{const nr=ps.filter(p=>p.presence.rdy===M.mt+1).length,hn=str(ps[0].presence.n,16)||'Mochi';
+    msg=nr>=2&&nr>=Math.min(4,ps.length)?'Si parte!':nr>=2?'Si parte tra poco con chi è pronto ('+nr+').':host?'Premi «Avvia la partita» quando vuoi: giocano tutti quelli nell\'arena.':'Si parte quando '+hn+' avvia la partita, o quando almeno due sono pronti.'}
   if(ps.length>4&&!busy)msg+=' Arena piena: si gioca in 4, gli altri guardano.';
   if(Date.now()>noteUntil&&st.textContent!==msg)st.textContent=msg;
-  rb.hidden=!showReady||busy;const me=myRdy===M.mt+1;rb.textContent=me?'Non sono pronto':'Sono pronto';rb.className=me?'alt on':'go';
+  const sb=$('nstart');sb.hidden=!showReady||busy||!host||!arena;sb.disabled=!canHostStart();
+  rb.hidden=!showReady||busy;const me=myRdy===M.mt+1;rb.textContent=me?'Non sono pronto':'Sono pronto';rb.className=me?'alt on':host?'alt':'go';
   bb.hidden=!showReady;bb.textContent='Bot nei posti liberi: '+(M.bo?'sì':'no')+(host?'':' (decide chi ha creato l\'arena)');bb.disabled=!host;
   const who=$('who'),sig=JSON.stringify(ps.map(p=>[p.presence.id,p.presence.n,p.presence.rdy===M.mt+1]));
   if(who.dataset.sig!==sig){who.dataset.sig=sig;who.replaceChildren();ps.forEach((p,i)=>{const li=document.createElement('li'),d=document.createElement('i');if(i<4)d.style.background=PAL[i].b;const s=document.createElement('span');s.textContent=(str(p.presence.n,16)||'Mochi')+(p.presence.id===myId?' (tu)':'')+(p.presence.rdy===M.mt+1?' · pronto':'');li.append(d,s);who.append(li)})}
