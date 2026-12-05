@@ -5,6 +5,16 @@
 <!-- kwGames — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>Come tenere un gioco · kwGames</title>
 <meta name="description" content="Come scaricare un gioco kwGames (un solo file HTML) e come farne un artefatto nel proprio account Claude.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +67,7 @@ footer a{font-weight:600}
   <h1 class="logo">Come tenere un gioco <span>tutto tuo</span></h1>
   <p class="lead">Ogni gioco kwGames è un solo file HTML. Puoi scaricarlo e aprirlo sul tuo computer, oppure caricarlo in Claude e farne un artefatto nel tuo account: così lo ritrovi tra i tuoi artefatti e puoi giocarci in rete con chi vuoi.</p>
   <nav class="toc" aria-label="In questa pagina">
-    <a href="#scarica">1. Scaricare</a><a href="#artefatto">2. Farne un artefatto</a><a href="#rete">3. Giocare in rete</a><a href="#problemi">Se qualcosa non va</a>
+    <a href="#scarica">1. Scaricare</a><a href="#artefatto">2. Farne un artefatto</a><a href="#rete">3. Giocare in rete</a><a href="#installa">4. Installare sul telefono</a><a href="#problemi">Se qualcosa non va</a>
   </nav>
 </header>
 <main>
@@ -132,12 +142,29 @@ footer a{font-weight:600}
     </ul>
   </section>
 
+  <section id="installa" aria-labelledby="h-installa">
+    <h2 id="h-installa">4. Installare kwGames sul telefono e giocare senza rete</h2>
+    <p>Il sito si installa come un'app: compare un'icona nella schermata Home e tutti i giochi restano sul telefono, così funzionano anche in aereo o in galleria. Serve la rete solo la prima volta.</p>
+    <ul>
+      <li><b>Android (Chrome):</b> apri <a href="https://fullo.github.io/kwgames/">fullo.github.io/kwgames</a>. Se in alto compare l'invito «Installa kwGames», tocca <b>Installa</b>. Altrimenti apri il menu ⋮ e scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</li>
+      <li><b>iPhone e iPad (Safari):</b> apri il sito, tocca il pulsante Condividi (il quadrato con la freccia in su) e scegli <b>Aggiungi alla schermata Home</b>.</li>
+      <li><b>Computer (Chrome o Edge):</b> nella barra dell'indirizzo c'è l'icona per installare l'app.</li>
+    </ul>
+    <p>Alla prima apertura il telefono scarica la home e tutti i giochi (circa 4 MB): quando ha finito compare la scritta «Fatto: kwGames ora funziona anche senza rete». Da lì in poi si gioca anche senza connessione.</p>
+    <h3>Aggiornamenti</h3>
+    <p>Quando il telefono è in rete, kwGames controlla da solo se c'è una versione nuova, per esempio il gioco del sabato. Se c'è, in alto compare «C'è una nuova versione di kwGames»: tocca <b>Aggiorna</b> per averla subito, oppure <b>Più tardi</b> per continuare la partita. L'invito torna la prossima volta che apri l'app. Niente si aggiorna senza chiedertelo.</p>
+    <h3>Senza rete</h3>
+    <p>Senza connessione i giochi nascondono il pulsante per giocare in rete e ti fanno giocare da solo o in due sullo stesso schermo. Il pulsante torna appena il telefono si ricollega.</p>
+  </section>
+
   <section id="problemi" aria-labelledby="h-problemi">
     <h2 id="h-problemi">Se qualcosa non va</h2>
     <ul>
       <li><b>Claude ha riscritto il gioco invece di pubblicarlo.</b> Riprova in una chat nuova e ripeti che deve pubblicare il file così com'è.</li>
       <li><b>Nell'artefatto il gioco in rete non parte.</b> Chiedi a Claude di ripubblicare lo stesso artefatto con la stanza condivisa (<code>room</code>) abilitata.</li>
       <li><b>Gli amici non riescono ad aprire il link.</b> Controlla di aver condiviso l'artefatto: finché è privato lo vedi solo tu.</li>
+      <li><b>Senza rete l'app non si apre, o manca un gioco.</b> Probabilmente il primo scaricamento non era finito. Riapri l'app con la rete e aspetta la scritta «Fatto». Se il telefono è quasi pieno, il sistema può cancellare i giochi conservati: basta riaprire l'app con la rete.</li>
+      <li><b>In rete c'è una connessione, ma il pulsante per giocare in rete non c'è.</b> Il telefono crede di essere senza rete: chiudi e riapri il gioco.</li>
       <li><b>Il gioco scaricato non si collega in rete.</b> È normale se lo apri con il doppio clic: gioca dal sito o come artefatto, oppure usa il piccolo server descritto al <a href="#rete">punto 3</a>.</li>
     </ul>
   </section>

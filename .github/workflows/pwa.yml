@@ -1,0 +1,26 @@
+# Dopo ogni push su main aggiorna l'app installabile: blocco <!-- kwpwa --> nelle pagine, elenco dei file e versione in sw.js.
+# Così un gioco aggiunto o cambiato a mano entra comunque nell'elenco e chi ha l'app riceve l'invito ad aggiornare.
+name: pwa
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pwa
+  cancel-in-progress: false
+jobs:
+  sw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aggiorna sw.js e le pagine
+        run: python3 tools/pwa.py
+      - name: Salva se è cambiato qualcosa
+        run: |
+          if git diff --quiet; then echo "Niente da aggiornare"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "App installabile: aggiorna elenco dei file e versione"
+          git push

@@ -32,3 +32,5 @@ def build(slug):
 args=sys.argv[1:]
 if args==['--all']:args=sorted(f[:-5] for f in os.listdir(os.path.join(HERE,'games')) if f.endswith('.json'))
 for a in args:build(a)
+# keep the installable app in step: the <head> block of every page, the list of files and the version in sw.js
+if args:subprocess.run([sys.executable,os.path.join(REPO,'tools','pwa.py')],check=True)

@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "kwGames",
+  "short_name": "kwGames",
+  "description": "Giochini kawaii per il browser: da soli, in due sullo stesso schermo o in rete. Funzionano anche senza rete.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b1846",
+  "theme_color": "#2b1846",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

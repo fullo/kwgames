@@ -5,6 +5,16 @@
 <!-- KWHockey — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWHockey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,7 +446,9 @@ function netUpdate(dt,now){
   publish();
 }
 setInterval(netTick,50);
-addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode&&navigator.onLine!==false)enterNet(c)});
+/* without network the arena cannot work: back to the menu, where «in rete» is hidden until the device reconnects */
+addEventListener('offline',()=>{const b=document.getElementById('nback');if(mode==='net'&&ovKind==='lobby'&&b)b.click()});
 
 /* ---------- overlay ---------- */
 function card(html){$('card').innerHTML=html;$('ov').hidden=false}
@@ -444,7 +456,7 @@ function on(id,f){const e=$(id);if(e)e.onclick=ev=>{ev.currentTarget.blur();audi
 function showOv(kind){
   ovKind=kind;
   if(kind==='title'){
-    card('<h2>KW<span>Hockey</span></h2><p>Air hockey con un dischetto al limone che sorride. Primo a 7 gol.</p><div class="modes"><button class="go" id="m1">Contro il bot</button><div class="lvl" role="group" aria-label="Bravura del bot"><button class="alt" id="l0">Tenero</button><button class="alt" id="l1">Furbo</button><button class="alt" id="l2">Tosto</button></div><button class="alt" id="m2">Due sullo stesso telefono</button><button class="alt" id="m3">Sfida in rete</button></div><small>Invio per giocare · muovi la paletta con il dito o con il mouse</small>');
+    card('<h2>KW<span>Hockey</span></h2><p>Air hockey con un dischetto al limone che sorride. Primo a 7 gol.</p><div class="modes"><button class="go" id="m1">Contro il bot</button><div class="lvl" role="group" aria-label="Bravura del bot"><button class="alt" id="l0">Tenero</button><button class="alt" id="l1">Furbo</button><button class="alt" id="l2">Tosto</button></div><button class="alt" id="m2">Due sullo stesso telefono</button><button class="alt" id="m3" data-net>Sfida in rete</button></div><p class="kw-offnote">Sei senza rete: la sfida in rete torna appena il dispositivo si ricollega.</p><small>Invio per giocare · muovi la paletta con il dito o con il mouse</small>');
     const sl=()=>{for(let i=0;i<3;i++){const b=$('l'+i);b.classList.toggle('on',i===lvl);b.setAttribute('aria-pressed',String(i===lvl))}};sl();
     for(let i=0;i<3;i++)on('l'+i,()=>{lvl=i;store.set('kwhockey-lvl',lvl);sl()});
     on('m1',startSolo);on('m2',startLocal);on('m3',()=>enterNet());
@@ -586,7 +598,7 @@ function sfx(k,a=1){
 /* phones only: the wrong orientation shows a note and pauses a game played alone or side by side */
 matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:600px)').addEventListener('change',e=>{if(e.matches&&(mode==='solo'||mode==='local')&&!paused)togglePause()});
 setMus();setMute();fit();setPz();
-if(hashCode())enterNet(hashCode());else showOv('title');
+if(hashCode()&&navigator.onLine!==false)enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 window.__kh={get pk(){return pk},pd,get score(){return score},get phase(){return phase},get mode(){return mode},get st(){return{netSt,ga,pq,po,mySide,opp:!!opp}},myId};
 }

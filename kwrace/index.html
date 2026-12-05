@@ -5,6 +5,16 @@
 <!-- KWRace — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWRace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -673,7 +683,9 @@ function netTick(){
 }
 setInterval(netTick,80);
 setInterval(()=>{if(mode!=='net')return;const dt=.016;for(const c of C.values())if(c.kind==='remote'&&c.lastT&&!c.ft){c.x+=Math.cos(c.h)*c.v*dt;c.y+=Math.sin(c.h)*c.v*dt}},16);
-addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode)enterNet(c)});
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==arenaCode&&navigator.onLine!==false)enterNet(c)});
+/* without network the arena cannot work: back to the menu, where «in rete» is hidden until the device reconnects */
+addEventListener('offline',()=>{const b=document.getElementById('nback');if(mode==='net'&&ovKind==='lobby'&&b)b.click()});
 
 /* ---------- overlay ---------- */
 function card(html){$('card').innerHTML=html;$('ov').hidden=false}
@@ -687,7 +699,7 @@ function fillResults(){
 function showOv(kind){
   ovKind=kind;
   if(kind==='title'){
-    card('<h2>KW<span>Race</span></h2><p>Auto di gelatina su un circuito sempre nuovo, con una colonna sonora elettronica che nasce con la pista. Tre giri, vince chi arriva primo.</p><div class="seg" role="group" aria-label="Vista"><button class="alt" id="vb">Da dietro</button><button class="alt" id="vt">Dall\'alto</button></div><div class="seg" role="group" aria-label="Livello" style="margin-top:8px"><button class="alt" id="l0">Facile</button><button class="alt" id="l1">Normale</button><button class="alt" id="l2">Avanzato</button></div><div class="modes" style="margin-top:10px"><button class="go" id="m1">Corri contro i bot</button><button class="alt" id="m2">Due sullo stesso PC</button><button class="alt" id="m3">Sfida in rete</button></div><small>Invio per partire · V cambia vista anche in corsa · sul telefono il gas è automatico</small>');
+    card('<h2>KW<span>Race</span></h2><p>Auto di gelatina su un circuito sempre nuovo, con una colonna sonora elettronica che nasce con la pista. Tre giri, vince chi arriva primo.</p><div class="seg" role="group" aria-label="Vista"><button class="alt" id="vb">Da dietro</button><button class="alt" id="vt">Dall\'alto</button></div><div class="seg" role="group" aria-label="Livello" style="margin-top:8px"><button class="alt" id="l0">Facile</button><button class="alt" id="l1">Normale</button><button class="alt" id="l2">Avanzato</button></div><div class="modes" style="margin-top:10px"><button class="go" id="m1">Corri contro i bot</button><button class="alt" id="m2">Due sullo stesso PC</button><button class="alt" id="m3" data-net>Sfida in rete</button></div><p class="kw-offnote">Sei senza rete: la sfida in rete torna appena il dispositivo si ricollega.</p><small>Invio per partire · V cambia vista anche in corsa · sul telefono il gas è automatico</small>');
     const sv=()=>{$('vb').classList.toggle('on',view==='back');$('vt').classList.toggle('on',view==='top');$('vb').setAttribute('aria-pressed',String(view==='back'));$('vt').setAttribute('aria-pressed',String(view==='top'))};sv();
     on('vb',()=>{setView('back');sv()});on('vt',()=>{setView('top');sv()});
     const sl=()=>{for(let i=0;i<3;i++){const b=$('l'+i);b.classList.toggle('on',i===lvPref);b.setAttribute('aria-pressed',String(i===lvPref))}};sl();
@@ -794,7 +806,7 @@ function sfx(k){
 /* ---------- start ---------- */
 narrow.addEventListener('change',()=>{setMus();setView(view)});
 setMute();setMus();setView(view);fit();setPz();genTrack(1+rnd(9999));
-if(hashCode())enterNet(hashCode());else showOv('title');
+if(hashCode()&&navigator.onLine!==false)enterNet(hashCode());else showOv('title');
 requestAnimationFrame(frame);
 window.__kr={get M(){return M},C,get T(){return T},get mode(){return mode},myId,players,isHost,setView};
 }

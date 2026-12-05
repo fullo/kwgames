@@ -5,6 +5,16 @@
 <!-- KWFlag — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="../pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>KWFlag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,12 +264,13 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-o
     <form class="card" id="form">
       <h1>KWFlag</h1>
       <p>Carri teneri, colpi a stellina. Chi è nella tua arena gioca con te; da solo giochi con i bot.</p>
-      <div class="arenas">
+      <div class="arenas" data-net>
         <label id="arl">Arene aperte</label>
         <div id="arlist"></div>
         <div class="coderow"><input id="code" maxlength="12" autocomplete="off" placeholder="Codice arena" aria-labelledby="arl"><button type="button" id="join">Entra</button><button type="button" id="create">Nuova</button><button type="button" id="copy">Copia codice</button></div>
         <p class="hint" id="arnow">Mi collego…</p>
       </div>
+      <p class="hint kw-offnote">Sei senza rete: giochi con i bot. Le arene in rete tornano appena il dispositivo si ricollega.</p>
       <label for="nick">Come ti chiami?</label>
       <input id="nick" maxlength="16" autocomplete="off" placeholder="Mochi">
       <div class="sw" id="sw" role="group" aria-label="Colore del carro (tutti contro tutti)"></div>
@@ -1135,6 +1146,10 @@ async function webRoom(){
 async function connect(){
   const inClaude = !!(window.claude && typeof window.claude.use === 'function');
   if (inClaude){ try { room = await window.claude.use('room'); } catch(e){ room = null; } }
+  else if (navigator.onLine === false){
+    /* no network: play with the bots now, look for the arenas when the device reconnects */
+    room = null; net = 'off'; renderArenas(); addEventListener('online', () => { if (!room) connect(); }, { once:true }); return;
+  }
   else room = await webRoom();
   if (!room){
     net = inClaude ? 'denied' : 'off'; renderArenas();

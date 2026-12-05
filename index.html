@@ -5,6 +5,16 @@
 <!-- kwGames — Copyright (C) 2026 Francesco Fullone. Software libero: GNU Affero General Public License versione 3
      (SPDX-License-Identifier: AGPL-3.0-only). Testo completo in LICENSE: https://github.com/fullo/kwgames -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- kwpwa: generato da tools/pwa.py, non modificare a mano -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#2b1846">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="kwGames">
+<style>html.kw-off [data-net]{display:none!important}.kw-offnote{display:none}html.kw-off .kw-offnote{display:block}</style>
+<script data-kwpwa>(function(){var h=document.documentElement,f=function(){h.classList.toggle('kw-off',navigator.onLine===false)};f();addEventListener('online',f);addEventListener('offline',f)})()</script>
+<script src="pwa.js" defer></script>
+<!-- /kwpwa -->
 <title>kwGames · giochini kawaii da fare in rete</title>
 <meta name="description" content="Giochi kawaii per il browser: si gioca da soli, in due sullo stesso schermo o in rete con un codice arena. Niente account, niente server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,9 +96,10 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 <header>
   <h1 class="logo">kw<span>Games</span></h1>
   <p class="lead">Giochini kawaii per il browser. Si gioca da soli (contro i bot, o per il record), in due sullo stesso schermo o in rete: chi crea la partita manda il codice arena, gli altri entrano. Niente account, niente installazione.</p>
-  <p class="lead"><a href="manuale.html">Vuoi un gioco tutto tuo? Ecco come scaricarlo o farne un artefatto in Claude</a></p>
+  <p class="lead"><a href="manuale.html">Vuoi un gioco tutto tuo? Ecco come scaricarlo o farne un artefatto in Claude</a> · <a href="manuale.html#installa">Installa kwGames sul telefono e gioca anche senza rete</a></p>
+  <p class="lead kw-offnote"><strong>Sei senza rete:</strong> tutti i giochi funzionano da soli o in due sullo stesso schermo. Il gioco in rete torna appena il dispositivo si ricollega.</p>
   <ul class="how" aria-label="Caratteristiche comuni">
-    <li>Codice arena</li><li>Funziona sul telefono</li><li>Da soli, in due o in rete</li><li>Software libero AGPL-3.0</li>
+    <li>Codice arena</li><li>Funziona sul telefono</li><li>Anche senza rete</li><li>Da soli, in due o in rete</li><li>Software libero AGPL-3.0</li>
   </ul>
 </header>
 <main>
