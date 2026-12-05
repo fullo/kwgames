@@ -8,7 +8,7 @@ Bombette alla fragola in un labirinto di biscotti, alla Bomberman. Si aprono str
 
 - **Contro i bot.** Tu più tre bot. Se esci dal round e restano solo i bot, «Riparti» ricomincia la partita.
 - **Due sullo stesso PC.** A sinistra WASD, con Spazio o Q per la bomba. A destra le frecce, con Invio per la bomba.
-- **Sfida in rete.** Fino a 4 persone nella stessa arena, con il link `#arena-<codice>`. La partita parte quando tutti sono pronti, oppure 8 secondi dopo che almeno due lo sono. I posti liberi vanno ai bot, se chi ha creato l'arena li vuole.
+- **Sfida in rete.** Fino a 4 persone nella stessa arena, con il link `#arena-<codice>`. Chi ha creato l'arena la avvia con «Avvia la partita» appena c'è almeno un'altra persona, e giocano tutti quelli presenti. Altrimenti parte da sola quando tutti sono pronti, oppure 8 secondi dopo che almeno due lo sono. I posti liberi vanno ai bot, se chi ha creato l'arena li vuole.
 
 ## Regole
 
