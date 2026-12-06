@@ -447,8 +447,13 @@ function enterLevel(lv, b){
     lv.groups = []; for (let row = 0; row < rows; row++){ const a = lv.queue.filter(q => q.row === row); const h = Math.ceil(a.length/2); lv.groups.push(a.slice(0,h), a.slice(h)); }
     lv.groupT = 1.2; lv.gi = 0;
   } else if (lv.kind === 'rocks'){
-    const n = Math.min(9, 3 + Math.floor(d/3) + (ships.length - 1)), sp = Math.min(115, 38 + d*3.5);
-    for (let i = 0; i < n; i++){ let x, y, k = 0; do { x = r()*W; y = r()*H; } while (ships.some(s => Math.hypot(x - s.x, y - s.y) < 180) && ++k < 50); const a = r()*TAU; ROCKS.push(makeRock(x, y, 3, Math.cos(a)*sp*(.6 + r()*.6), Math.sin(a)*sp*(.6 + r()*.6))); }
+    // few big rocks, each with its own heading (spread around the circle) and its own speed, born far from the ships
+    const n = Math.min(6, 2 + Math.floor(d/5) + (ships.length - 1)), sp = Math.min(95, 36 + d*2.5), a0 = r()*TAU;
+    for (let i = 0; i < n; i++){
+      let x, y, k = 0; do { x = r()*W; y = r()*H; } while (ships.some(s => wrapDist(x, y, s.x, s.y) < 230) && ++k < 80);
+      const a = a0 + (i + .2 + r()*.6)*TAU/n, v = sp*(.65 + .5*((i*.618 + r()*.3) % 1));
+      ROCKS.push(makeRock(x, y, 3, Math.cos(a)*v, Math.sin(a)*v));
+    }
     lv.ufoT = 9 + r()*5; lv.sp = sp;
   } else if (lv.kind === 'scroll'){
     lv.dist = 0; lv.wo = 0; lv.speed = Math.min(150, 85 + d*2.5); lv.length = Math.min(5200, 2600 + d*70);
@@ -471,6 +476,7 @@ function enterLevel(lv, b){
   }
   if (!auth()){ EN = []; ROCKS = []; boss = null; }
   lv.intro = 1.8;
+  if (lv.kind === 'rocks') for (const s of ships) s.inv = Math.max(s.inv, 3);
 }
 // the floor already scrolled during the warp: start the corridor `off` samples further on, the same on every screen
 function scrollOffset(lv, off){
@@ -478,6 +484,10 @@ function scrollOffset(lv, off){
   for (const q of lv.spawn) q.v += d0; for (const s of lv.isl) s.v += d0; for (const q of lv.tur) q.i += off;
   lv.walls = new Array(off).fill([0,0]).concat(lv.walls);
 }
+// a rock leaves one edge and comes back from the opposite one, fully hidden in between (range -r … size + r)
+function wrapPos(v, size, r){ const span = size + 2*r; return ((v + r) % span + span) % span - r; }
+// distance on the wrapping field of the asteroid levels
+function wrapDist(x1, y1, x2, y2){ const dx = Math.abs(x1 - x2), dy = Math.abs(y1 - y2); return Math.hypot(Math.min(dx, W - dx), Math.min(dy, H - dy)); }
 function makeRock(x, y, size, vx, vy, id, ci){
   id = id ?? nextId++; const r = mulberry(id*7 + 3), n = 9, shape = []; for (let i = 0; i < n; i++) shape.push(.78 + r()*.34);
   ci = ci ?? Math.floor(r()*3);
@@ -834,7 +844,7 @@ function killEnemy(e){
 function splitRock(k, i){
   ROCKS.splice(i, 1); const base = [0,150,100,60][k.size];
   addScore(pts(base)); pop(k.x, k.y, '+' + pts(base)); explode(k.x, k.y, k.col, 10 + k.size*4); sfx('pop'); shake(k.size*2);
-  if (k.size > 1){ const sp = Math.hypot(k.vx, k.vy)*1.25 + 20, a0 = Math.atan2(k.vy, k.vx); for (const s of [-1,1]){ const a = a0 + s*(.5 + rnd()*.5); ROCKS.push(makeRock(k.x, k.y, k.size - 1, Math.cos(a)*sp, Math.sin(a)*sp)); } }
+  if (k.size > 1){ const sp = Math.min(Math.hypot(k.vx, k.vy)*1.15 + 12, (LV.sp || 80)*1.6), a0 = Math.atan2(k.vy, k.vx); for (const s of [-1,1]){ const a = a0 + s*(.5 + rnd()*.5); ROCKS.push(makeRock(k.x, k.y, k.size - 1, Math.cos(a)*sp, Math.sin(a)*sp)); } }
   dropPickup(k.x, k.y, k.size === 3 ? .12 : .04);
 }
 function collect(p, s){
@@ -872,12 +882,17 @@ function controlShip(s, dt){
   if (lv.kind === 'rocks'){
     let thr = iv.ky < 0 ? 1 : 0;
     if (iv.ky > 0){ s.vx *= 1 - dt*3; s.vy *= 1 - dt*3; }
-    const sm = Math.hypot(iv.sx, iv.sy);
-    if (sm > .3){ const ta = Math.atan2(iv.sy, iv.sx), df = angDiff(ta, s.a); s.a += clamp(df, -7*dt, 7*dt); if (Math.abs(df) < 1.2) thr = Math.max(thr, sm); }
-    s.a += iv.kx*4.4*dt; s.thrust = lerp(s.thrust, thr, dt*10);
-    const acc = 400*(spd/235); s.vx += Math.cos(s.a)*acc*thr*dt; s.vy += Math.sin(s.a)*acc*thr*dt;
-    const drag = Math.pow(.45, dt); s.vx *= drag; s.vy *= drag;
-    const vm = Math.hypot(s.vx, s.vy), mx = spd*1.35; if (vm > mx){ s.vx *= mx/vm; s.vy *= mx/vm; }
+    const sm = Math.hypot(iv.sx, iv.sy), mx = spd*1.35;
+    s.a += iv.kx*4.4*dt;
+    if (sm > .2){
+      // stick (touch or pad): point the nose where the stick points and go there, with little drift
+      const ta = Math.atan2(iv.sy, iv.sx), df = angDiff(ta, s.a); s.a += clamp(df, -16*dt, 16*dt);
+      const k = Math.min(1, dt*7), tv = mx*.8*sm; s.vx = lerp(s.vx, Math.cos(ta)*tv, k); s.vy = lerp(s.vy, Math.sin(ta)*tv, k); thr = Math.max(thr, sm);
+    } else if (iv.ky >= 0 && stickId != null){ const b = Math.pow(.08, dt); s.vx *= b; s.vy *= b; }
+    s.thrust = lerp(s.thrust, thr, dt*10);
+    if (sm <= .2){ const acc = 400*(spd/235), t0 = iv.ky < 0 ? 1 : 0; s.vx += Math.cos(s.a)*acc*t0*dt; s.vy += Math.sin(s.a)*acc*t0*dt; }
+    const drag = Math.pow(coarse || stickId != null ? .1 : .45, dt); s.vx *= drag; s.vy *= drag;
+    const vm = Math.hypot(s.vx, s.vy); if (vm > mx){ s.vx *= mx/vm; s.vy *= mx/vm; }
     s.x += s.vx*dt; s.y += s.vy*dt; s.x = (s.x + W) % W; s.y = (s.y + H) % H;
   } else {
     s.a = lerp(s.a, -Math.PI/2, Math.min(1, dt*8));
@@ -915,15 +930,16 @@ function update(dt){
       if (s.out){ s.out = false; s.respawn = 1; }
       s.respawn -= dt;
       if (s.respawn <= 0){
-        const safe = lv.kind !== 'rocks' || ROCKS.every(k => Math.hypot(k.x - W/2, k.y - H/2) > k.r + 90);
-        if (safe){ s.alive = true; s.inv = 2.2; placeShip(s); s.hold = .5; if (!multi()) EB = []; syncDrones(s); }
+        const px = ships.length > 1 ? W*(s.slot + 1)/(ships.length + 1) : W/2, safe = lv.kind !== 'rocks' || ROCKS.every(k => wrapDist(k.x, k.y, px, H/2) > k.r + 130);
+        if (safe){ s.alive = true; s.inv = lv.kind === 'rocks' ? 3 : 2.2; placeShip(s); s.hold = .5; if (!multi()) EB = []; syncDrones(s); }
       }
     }
   }
   moveBullets(dt);
   updateEnemies(dt);
   if (boss) updateBoss(boss, dt);
-  for (const k of ROCKS){ k.x = (k.x + k.vx*dt + W + 2*k.r) % (W + 2*k.r) - k.r; k.y = (k.y + k.vy*dt + H + 2*k.r) % (H + 2*k.r) - k.r; k.rot += k.vr*dt; k.hit = Math.max(0, k.hit - dt); }
+  const rdt = lv.kind === 'rocks' && lv.intro > 1 ? 0 : dt;
+  for (const k of ROCKS){ k.x = wrapPos(k.x + k.vx*rdt, W, k.r); k.y = wrapPos(k.y + k.vy*rdt, H, k.r); k.rot += k.vr*dt; k.hit = Math.max(0, k.hit - dt); }
   for (const b of EB){ if (b.g) b.vy += b.g*dt; b.x += b.vx*dt; b.y += b.vy*dt; if (b.y < -30 || b.y > H + 30 || b.x < -30 || b.x > W + 30) b.dead = 1; }
   for (const z of BEAMS){ if (z.warn > 0){ z.warn -= dt; if (z.warn <= 0) sfx('zap'); } else z.t += dt; }
   BEAMS = BEAMS.filter(z => z.t < .45);
@@ -947,7 +963,7 @@ function update(dt){
     const hit = () => s.alive && s.inv <= 0;
     for (const b of EB) if (!b.dead && (b.x - s.x)**2 + (b.y - s.y)**2 < (b.r + 7)**2){ b.dead = 1; hurtShip(s); break; }
     for (const e of EN) if (hit() && (e.x - s.x)**2 + (e.y - s.y)**2 < (e.r + 10)**2){ if (e.type !== 'turret'){ e.hp -= 3; if (e.hp <= 0) killEnemy(e); } hurtShip(s); }
-    for (const k of ROCKS) if (hit() && (k.x - s.x)**2 + (k.y - s.y)**2 < (k.r*.85 + 10)**2) hurtShip(s);
+    for (const k of ROCKS) if (hit() && (k.x - s.x)**2 + (k.y - s.y)**2 < (k.r*.78 + 8)**2) hurtShip(s);
     if (boss && !boss.dead && hit()) for (const [x, y, r] of bossCircles(boss)) if ((x - s.x)**2 + (y - s.y)**2 < (r + 8)**2){ hurtShip(s); break; }
     for (const z of BEAMS) if (hit() && z.warn <= 0 && Math.abs(s.x - z.x) < z.w/2 + 6) hurtShip(s);
     if (lv.kind === 'scroll' && hit()){ const [l, r] = wallAt(s.y); if (s.x - 11 < l || s.x + 11 > W - r || islRects().some(q => s.x + 11 > q.x && s.x - 11 < q.x + q.w && s.y + 12 > q.y && s.y - 12 < q.y + q.h)) hurtShip(s); }
@@ -987,7 +1003,8 @@ function updateGuest(dt){
   moveBullets(dt);
   const k = Math.min(1, dt*12);
   for (const e of EN){ e.t += dt; e.hit = Math.max(0, e.hit - dt); if (e.tx == null) continue; if (Math.hypot(e.tx - e.x, e.ty - e.y) > 150){ e.x = e.tx; e.y = e.ty; } else { e.x += (e.tx - e.x)*k; e.y += (e.ty - e.y)*k; } }
-  for (const q of ROCKS){ q.x = (q.x + q.vx*dt + W + 2*q.r) % (W + 2*q.r) - q.r; q.y = (q.y + q.vy*dt + H + 2*q.r) % (H + 2*q.r) - q.r; q.rot += q.vr*dt; q.hit = Math.max(0, q.hit - dt); }
+  const rdt = lv.kind === 'rocks' && lv.intro > 1 ? 0 : dt;
+  for (const q of ROCKS){ q.x = wrapPos(q.x + q.vx*rdt, W, q.r); q.y = wrapPos(q.y + q.vy*rdt, H, q.r); q.rot += q.vr*dt; q.hit = Math.max(0, q.hit - dt); }
   if (boss){ boss.t += dt; boss.hit = Math.max(0, boss.hit - dt); if (boss.tx != null){ boss.x += (boss.tx - boss.x)*k; boss.y += (boss.ty - boss.y)*k; } if (boss.dead) boss.dead += dt; }
   for (const b of EB){ if (b.g) b.vy += b.g*dt; b.x += b.vx*dt; b.y += b.vy*dt; }
   for (const z of BEAMS){ if (z.warn > 0) z.warn -= dt; else z.t += dt; }
@@ -1468,7 +1485,8 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); fireHeld = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 const stick = $('stick'), knob = $('knob'); let stickId = null;
-function stickMove(e){ const r = stick.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, R = r.width/2; let x = (e.clientX - cx)/R, y = (e.clientY - cy)/R; const m = Math.hypot(x, y); if (m > 1){ x /= m; y /= m; } stickV = { x, y }; knob.style.transform = 'translate(' + x*R*.6 + 'px,' + y*R*.6 + 'px)'; }
+// a small dead zone, then full speed at half the radius: short thumb movements are enough
+function stickMove(e){ const r = stick.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, R = r.width/2; let x = (e.clientX - cx)/R, y = (e.clientY - cy)/R; const m = Math.hypot(x, y), g = m < .1 ? 0 : Math.min(1, (m - .1)/.45); const kx = m > 1 ? x/m : x, ky = m > 1 ? y/m : y; stickV = m ? { x:x/m*g, y:y/m*g } : { x:0, y:0 }; knob.style.transform = 'translate(' + kx*R*.6 + 'px,' + ky*R*.6 + 'px)'; }
 stick.addEventListener('pointerdown', e => { audioInit(); stickId = e.pointerId; stick.setPointerCapture(e.pointerId); stickMove(e); e.preventDefault(); });
 stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; stickV = { x:0, y:0 }; knob.style.transform = ''; };
