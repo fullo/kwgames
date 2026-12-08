@@ -86,6 +86,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,ui-rounded,syst
 .pad .big{background:var(--pink);border-color:#d1609a;color:#fff}
 button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 @media (pointer:coarse),(max-width:720px){.pad{display:flex}}
+.stk{position:relative;flex:1 1 auto;align-self:stretch;max-width:340px;min-height:100px;touch-action:none;-webkit-user-select:none;user-select:none}
+.stk-b{position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px;border-radius:50%;background:var(--deep);border:3px solid var(--edge);pointer-events:none;opacity:.8;z-index:3}
+.stk-b.on{opacity:1;border-color:var(--lilac)}
+.stk-k{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--ink);opacity:.9}
 @media (max-width:720px){
   .keys{display:none}
   .top{padding:6px 10px;min-height:44px}
@@ -107,7 +111,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
   .side{width:180px}
   .sb li{padding:3px 8px;font-size:13px}
   .pad{position:fixed;left:0;right:196px;bottom:0;padding:0 18px max(10px,env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end;z-index:2}
-  .pad .grp,.pad button{pointer-events:auto}
+  .pad .grp,.pad button,.pad .stk{pointer-events:auto}
+  .pad .stk{flex:0 0 min(42vw,300px);height:min(58vh,220px)}
   .pad button{width:54px;height:54px;font-size:20px;opacity:.9}
 }
 @@CSS@@
@@ -450,6 +455,24 @@ document.querySelectorAll('.pad button').forEach(b=>{
   b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();b.classList.add('on');if(!paused)GAME.pad(a,true)});
   const up=()=>{if(b.classList.contains('on')){b.classList.remove('on');GAME.pad(a,false)}};['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,up));
 });
+const stz=document.querySelector('.pad .stk');
+if(stz){const held={L:0,R:0,U:0,D:0};kwStick(stz,(x,y)=>{const m=Math.hypot(x,y)||1,nx=x/m,ny=y/m,s={L:x&&nx<-.38?1:0,R:x&&nx>.38?1:0,U:y&&ny<-.38?1:0,D:y&&ny>.38?1:0};
+  for(const a in s)if(s[a]!==held[a]){held[a]=s[a];if(!s[a]||!paused)GAME.pad(a,!!s[a])}})}
+/* touch stick: it is born where the thumb lands in its zone and goes back to rest when the thumb lifts.
+   cb(x,y) gets the direction (-1..1 each), 0,0 inside the small dead zone */
+function kwStick(zone,cb){
+  const b=zone.querySelector('.stk-b'),k=zone.querySelector('.stk-k');let id=null,cx=0,cy=0;
+  const put=(x,y)=>{cx=x;cy=y;b.style.left=x+'px';b.style.top=y+'px'};
+  const rest=()=>{if(id==null)put(Math.min(zone.clientWidth/2,96),zone.clientHeight-Math.min(zone.clientHeight/2,74))};
+  const move=e=>{const r=zone.getBoundingClientRect(),R=b.offsetWidth/2;let x=(e.clientX-r.left-cx)/R,y=(e.clientY-r.top-cy)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+    k.style.transform='translate('+x*R*.6+'px,'+y*R*.6+'px)';cb(m<.22?0:x,m<.22?0:y)};
+  const end=e=>{if(e.pointerId!==id)return;id=null;k.style.transform='';b.classList.remove('on');cb(0,0);rest()};
+  zone.addEventListener('pointerdown',e=>{if(id!=null)return;e.preventDefault();audioInit();id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}
+    const r=zone.getBoundingClientRect(),R=b.offsetWidth/2;put(Math.max(R,Math.min(r.width-R*.6,e.clientX-r.left)),Math.max(R*.6,Math.min(r.height-R*.6,e.clientY-r.top)));b.classList.add('on');move(e)});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});
+  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
+  addEventListener('resize',rest);new ResizeObserver(rest).observe(zone);rest();
+}
 for(const t of['pointerdown','pointermove','pointerup','pointercancel'])cv.addEventListener(t,e=>{if(!$('ov').hidden||paused)return;if(t==='pointerdown'){audioInit();try{cv.setPointerCapture(e.pointerId)}catch(_){}}const r=cv.getBoundingClientRect();if(GAME.pointer)GAME.pointer(t,e.clientX-r.left,e.clientY-r.top,e)});
 on('menu',()=>{if(mode==='net'){showOv('lobby');return}toTitle()});
 on('pz',togglePause);
