@@ -65,9 +65,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .stats .rec{background:#fff0b3}
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .touch,.mob{display:none}
-#stick{position:absolute;left:16px;bottom:16px;width:120px;height:120px;border-radius:50%;background:rgba(255,246,251,.14);border:3px solid rgba(255,246,251,.4);touch-action:none;opacity:.6}
+#pad{position:absolute;left:0;bottom:0;width:58%;height:45%;touch-action:none;-webkit-user-select:none;user-select:none}
+#stick{position:absolute;left:24px;top:20px;width:120px;height:120px;pointer-events:none;border-radius:50%;background:rgba(255,246,251,.14);border:3px solid rgba(255,246,251,.4);touch-action:none;opacity:.6}
+#stick.on{opacity:.9}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--ink);opacity:.85}
-#fire{position:absolute;right:18px;bottom:26px;width:84px;height:84px;border-radius:50%;border:0;background:var(--star);color:var(--bg);font:700 16px Fredoka,sans-serif;box-shadow:0 6px 0 #d9a800;touch-action:none;opacity:.6}
+#fire{position:absolute;right:22px;bottom:26px;width:84px;height:84px;border-radius:50%;border:0;background:var(--star);color:var(--bg);font:700 16px Fredoka,sans-serif;box-shadow:0 6px 0 #d9a800;touch-action:none;opacity:.6}
 #fire.on{opacity:.95}
 #mpause{position:absolute;bottom:max(16px,env(safe-area-inset-bottom,0px));left:50%;margin-left:-19px;width:38px;height:38px;border-radius:10px;border:2px solid var(--lilac);background:var(--panel);color:var(--ink);font-size:16px;padding:0;cursor:pointer;opacity:.75}
 @media(pointer:coarse){.touch{display:block}.keys{display:none}}
@@ -103,7 +105,7 @@ body.net #mpause,body.net #pauseb{display:none}
 </header>
 <main class="stage" id="stage">
   <canvas id="cv" aria-label="Campo di gioco"></canvas>
-  <div class="touch" id="stick"><div id="knob"></div></div>
+  <div class="touch" id="pad"><div id="stick"><div id="knob"></div></div></div>
   <button class="touch" id="fire" type="button">Spara</button>
   <button type="button" id="mpause" class="mob" aria-label="Pausa">II</button>
   <section id="start" class="ov">
@@ -115,7 +117,7 @@ body.net #mpause,body.net #pauseb{display:none}
       <label class="chk"><input type="checkbox" id="auto"> Fuoco automatico</label>
       <p class="hint" id="bestl"></p>
       <details class="help"><summary>Come si gioca</summary>
-        <p>Tastiera: frecce o WASD per muoverti, Spazio per sparare, P o Esc per la pausa. In due sullo stesso PC: WASD e Spazio per chi sta a sinistra, frecce e Invio per chi sta a destra. In rete: fino a 4 persone, ognuna dal suo dispositivo, con un codice o un link. Negli asteroidi la navicella ruota con ←/→ e spinge con ↑. Telefono: stick a sinistra, bottone a destra (o fuoco automatico).</p>
+        <p>Tastiera: frecce o WASD per muoverti, Spazio per sparare, P o Esc per la pausa. In due sullo stesso PC: WASD e Spazio per chi sta a sinistra, frecce e Invio per chi sta a destra. In rete: fino a 4 persone, ognuna dal suo dispositivo, con un codice o un link. Negli asteroidi la navicella ruota con ←/→ e spinge con ↑. Telefono: appoggia il pollice dove vuoi nella parte sinistra in basso e lo stick nasce lì; bottone a destra (o fuoco automatico).</p>
         <p>Tre tipi di livello: ondate di nemici in formazione che si tuffano verso di te, asteroidi caramella che si spezzano, corridoi a scorrimento verticale con torrette sulle pareti (non toccarle!). Ogni dieci livelli un boss: cinque in tutto, poi tornano con un altro colore e più resistenti.</p>
         <p>Parti con 3 vite (in squadra le vite sono in comune: chi viene colpito quando non ne restano più resta fuori fino alla fine). Ne guadagni una ogni 10.000 punti e a volte ne cade una dai nemici. Più avanti vai, meno punti vale ogni nemico: il moltiplicatore è in alto a sinistra.</p>
         <p>Bolle potenziamento: colpo doppio, triplo e a ventaglio, cadenza, motori, amici che sparano con te, colpi perforanti, scudo e pioggia di stelle. Se ti colpiscono perdi l'ultimo potenziamento preso; a fine partita si perdono tutti.</p>
@@ -248,7 +250,22 @@ function resize(){
   scl = Math.min(cssW/W, cssH/H); ox = (cssW - W*scl)/2; oy = (cssH - H*scl)/2;
   // phone held upright: playfield at the top, stick and fire button in the free band below it
   if (coarse && cssH > cssW*1.25){ scl = Math.min(cssW/W, (cssH - 140)/H); ox = (cssW - W*scl)/2; oy = Math.min(oy, 6); }
+  layoutTouch();
 }
+// touch controls: the stick rests in the middle of the free band under the playfield (or low on the left in landscape),
+// and a thumb anywhere in the pad zone moves it right under the thumb
+let padRest = { x:84, y:0 };
+function layoutTouch(){
+  const pad = $('pad'), fireB = $('fire'); if (!pad || !coarse) return;
+  const band = cssH - (oy + H*scl), upright = band >= 130;
+  const zh = upright ? band + 40 : Math.min(cssH*.55, 300);
+  pad.style.height = zh + 'px';
+  const cy = upright ? zh - band/2 - 4 : zh - 110;
+  padRest = { x:upright ? Math.max(76, cssW*.2) : 96, y:cy };
+  fireB.style.bottom = Math.max(18, (upright ? band/2 + 4 : 110) - 42) + 'px';
+  if (stickId == null) placeStick(padRest.x, padRest.y);
+}
+function placeStick(x, y){ const st = $('stick'); st.style.left = (x - 60) + 'px'; st.style.top = (y - 60) + 'px'; }
 addEventListener('resize', resize);
 
 /* ---------- backgrounds: generated per level, drawn in cached strips ---------- */
@@ -1484,13 +1501,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); fireHeld = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
-const stick = $('stick'), knob = $('knob'); let stickId = null;
+const stick = $('stick'), knob = $('knob'), pad = $('pad'); let stickId = null;
 // a small dead zone, then full speed at half the radius: short thumb movements are enough
 function stickMove(e){ const r = stick.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, R = r.width/2; let x = (e.clientX - cx)/R, y = (e.clientY - cy)/R; const m = Math.hypot(x, y), g = m < .1 ? 0 : Math.min(1, (m - .1)/.45); const kx = m > 1 ? x/m : x, ky = m > 1 ? y/m : y; stickV = m ? { x:x/m*g, y:y/m*g } : { x:0, y:0 }; knob.style.transform = 'translate(' + kx*R*.6 + 'px,' + ky*R*.6 + 'px)'; }
-stick.addEventListener('pointerdown', e => { audioInit(); stickId = e.pointerId; stick.setPointerCapture(e.pointerId); stickMove(e); e.preventDefault(); });
-stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
-const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; stickV = { x:0, y:0 }; knob.style.transform = ''; };
-stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
+pad.addEventListener('pointerdown', e => { if (stickId != null) return; audioInit(); stickId = e.pointerId; pad.setPointerCapture(e.pointerId);
+  const r = pad.getBoundingClientRect(); placeStick(clamp(e.clientX - r.left, 50, r.width - 20), clamp(e.clientY - r.top, 50, r.height - 50)); stick.classList.add('on'); stickMove(e); e.preventDefault(); });
+pad.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
+const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; stickV = { x:0, y:0 }; knob.style.transform = ''; stick.classList.remove('on'); placeStick(padRest.x, padRest.y); };
+pad.addEventListener('pointerup', stickEnd); pad.addEventListener('pointercancel', stickEnd);
 const fire = $('fire');
 fire.addEventListener('pointerdown', e => { audioInit(); fireHeld = true; fire.classList.add('on'); fire.setPointerCapture(e.pointerId); e.preventDefault(); });
 const fireEnd = () => { fireHeld = false; fire.classList.remove('on'); };
