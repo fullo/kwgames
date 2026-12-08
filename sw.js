@@ -3,7 +3,7 @@
    così si gioca anche senza rete. Quando esce una versione nuova (cambia VERSION) la scarica in disparte e aspetta:
    è la pagina (pwa.js) a chiedere a chi gioca se aggiornare. L'elenco qui sotto lo scrive tools/pwa.py. */
 // <kwpwa> generato da tools/pwa.py: non modificare a mano
-const VERSION='f3b0f3520b89';
+const VERSION='eeabcedd19e4';
 const FILES=[
   './',
   'manuale.html',
