@@ -47,6 +47,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWSlide | [`kwslide/`](kwslide/) | Parcheggio di dolcetti da far scorrere per liberare la macchinina, par calcolato, gara fino a 4 |
 | KWGolf | [`kwgolf/`](kwgolf/) | Minigolf con buche generate, ostacoli che si muovono e tutti che tirano insieme, fino a 4 |
 | KWHop | [`kwhop/`](kwhop/) | Un mochi salta tra strade di macchinine e un fiume di biscotti, alla Frogger: primo a tre traversate, fino a 4 |
+| KWMaze | [`kwmaze/`](kwmaze/) | Labirinto di caramelle da ripulire dalle codette, inseguiti da gelatine brontolone, alla Pac-Man: vince chi mangia di più, fino a 4 |
 
 ## Impianto comune
 
