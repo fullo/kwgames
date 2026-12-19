@@ -3,7 +3,7 @@
    così si gioca anche senza rete. Quando esce una versione nuova (cambia VERSION) la scarica in disparte e aspetta:
    è la pagina (pwa.js) a chiedere a chi gioca se aggiornare. L'elenco qui sotto lo scrive tools/pwa.py. */
 // <kwpwa> generato da tools/pwa.py: non modificare a mano
-const VERSION='d29ea01485e6';
+const VERSION='a3fb69ea8564';
 const FILES=[
   './',
   'manuale.html',
@@ -41,6 +41,7 @@ const FILES=[
   'assets/kwsky.webp',
   'assets/kwslide.webp',
   'assets/kwsoko.webp',
+  'assets/kwstack.webp',
   'assets/kwtrail.webp',
   'assets/kwtubes.webp',
   'assets/kwtwo.webp',
@@ -71,6 +72,7 @@ const FILES=[
   'kwsky/',
   'kwslide/',
   'kwsoko/',
+  'kwstack/',
   'kwtrail/',
   'kwtubes/',
   'kwtwo/'
