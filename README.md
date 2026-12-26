@@ -49,6 +49,7 @@ Per giocare in rete non servono account né un server: i browser si trovano tram
 | KWHop | [`kwhop/`](kwhop/) | Un mochi salta tra strade di macchinine e un fiume di biscotti, alla Frogger: primo a tre traversate, fino a 4 |
 | KWMaze | [`kwmaze/`](kwmaze/) | Labirinto di caramelle da ripulire dalle codette, inseguiti da gelatine brontolone, alla Pac-Man: vince chi mangia di più, fino a 4 |
 | KWStack | [`kwstack/`](kwstack/) | Torta a strati da costruire lasciando cadere ogni fetta al momento giusto: quello che sporge cade giù, primo a 30 strati, fino a 4 |
+| KWFish | [`kwfish/`](kwfish/) | Gara di pesca in barchetta: cala l'amo, prendi fino a tre pesci e tirali su senza toccare le meduse, vince chi fa più punti, fino a 4 |
 
 ## Impianto comune
 
